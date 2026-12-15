@@ -1,0 +1,94 @@
+import React, { useState } from 'react';
+import {
+  Button,
+  Masthead,
+  MastheadBrand,
+  MastheadContent,
+  MastheadMain,
+  MastheadToggle,
+  Nav,
+  NavItem,
+  NavList,
+  Page,
+  PageSidebar,
+  PageSidebarBody,
+  Title,
+} from '@patternfly/react-core';
+import BarsIcon from '@patternfly/react-icons/dist/esm/icons/bars-icon';
+
+export interface NavLink {
+  id: string;
+  label: string;
+}
+
+interface AppShellProps {
+  /** Text shown in the masthead. */
+  appName: string;
+  /** Sidebar links, in order. */
+  links: NavLink[];
+  /** Id of the link that is currently selected. */
+  activeId: string;
+  onNavigate: (id: string) => void;
+  /** Anything to show on the right of the masthead (user menu, buttons). */
+  headerTools?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/**
+ * Page shell: masthead with a sidebar toggle, plus a collapsible nav.
+ * Wrap every page of the app in this.
+ */
+export const AppShell: React.FC<AppShellProps> = ({
+  appName,
+  links,
+  activeId,
+  onNavigate,
+  headerTools,
+  children,
+}) => {
+  const [isSidebarOpen, setSidebarOpen] = useState(true);
+
+  const masthead = (
+    <Masthead>
+      <MastheadMain>
+        <MastheadToggle>
+          <Button
+            variant="plain"
+            aria-label="Toggle navigation"
+            aria-expanded={isSidebarOpen}
+            onClick={() => setSidebarOpen((open) => !open)}
+            icon={<BarsIcon />}
+          />
+        </MastheadToggle>
+        <MastheadBrand>
+          <Title headingLevel="h1" size="lg">
+            {appName}
+          </Title>
+        </MastheadBrand>
+      </MastheadMain>
+      {headerTools && <MastheadContent>{headerTools}</MastheadContent>}
+    </Masthead>
+  );
+
+  const sidebar = (
+    <PageSidebar isSidebarOpen={isSidebarOpen}>
+      <PageSidebarBody>
+        <Nav aria-label="Main navigation" onSelect={(_event, item) => onNavigate(String(item.itemId))}>
+          <NavList>
+            {links.map((link) => (
+              <NavItem key={link.id} itemId={link.id} isActive={link.id === activeId}>
+                {link.label}
+              </NavItem>
+            ))}
+          </NavList>
+        </Nav>
+      </PageSidebarBody>
+    </PageSidebar>
+  );
+
+  return (
+    <Page masthead={masthead} sidebar={sidebar}>
+      {children}
+    </Page>
+  );
+};
