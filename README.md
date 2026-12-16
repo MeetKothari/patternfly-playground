@@ -11,7 +11,10 @@ npm run build    # type-check + production build
 npm run lint     # oxlint (correctness errors, suspicious warnings, React hooks, jsx-a11y)
 npm run format   # Prettier, rewrites files in place
 npm run format:check
+npm run check    # typecheck + lint + format check, all at once
 ```
+
+A pre-commit hook ([simple-git-hooks](https://github.com/toplenboren/simple-git-hooks) + [lint-staged](https://github.com/lint-staged/lint-staged)) runs oxlint and Prettier on staged files. It installs itself on `npm install`.
 
 Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`) rather than ESLint, because the project is on TypeScript 7, which typescript-eslint can't parse with yet. Formatting is [Prettier](https://prettier.io/) (`.prettierrc.json`). See [ADR 0002](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0002-lint-with-oxlint-and-prettier.md).
 
