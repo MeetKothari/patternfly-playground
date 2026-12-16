@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SearchInput, Toolbar, ToolbarContent, ToolbarItem } from '@patternfly/react-core';
-import { Table, Tbody, Td, Th, Thead, Tr, ThProps } from '@patternfly/react-table';
+import { Table, Tbody, Td, Th, Thead, Tr, type ThProps } from '@patternfly/react-table';
 import SearchIcon from '@patternfly/react-icons/dist/esm/icons/search-icon';
 import { EmptyStateView } from './EmptyStateView';
 
@@ -31,7 +31,7 @@ export function DataTable<T>({ ariaLabel, columns, rows, rowKey, searchKey, tool
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let result = searchKey && q ? rows.filter((r) => String(r[searchKey]).toLowerCase().includes(q)) : [...rows];
+    const result = searchKey && q ? rows.filter((r) => String(r[searchKey]).toLowerCase().includes(q)) : [...rows];
 
     if (sortIndex !== undefined) {
       const key = columns[sortIndex].key;

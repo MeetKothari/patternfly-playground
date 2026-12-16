@@ -41,7 +41,9 @@ export const SimpleForm: React.FC<SimpleFormProps> = ({ roles, onSubmit, onCance
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     setTouched({ name: true, email: true });
-    if (isValid) onSubmit(values);
+    if (isValid) {
+      onSubmit(values);
+    }
   };
 
   return (
