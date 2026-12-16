@@ -16,7 +16,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 ## More components
 
 - [x] `PageHeader`: title, description, breadcrumb and action buttons
-- [ ] `StatusLabel`: maps a status string to a colored PatternFly `Label`
+- [x] `StatusLabel`: maps a status string to a colored PatternFly `Label`
 - [ ] `ThemeToggle`: light/dark switch using PatternFly's dark theme class
 - [ ] `ToastProvider`: alert-group notifications with a `useToast()` hook
 - [ ] `LoadingState`: skeleton/spinner placeholder for tables and cards

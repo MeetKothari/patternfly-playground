@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, AlertActionCloseButton, Button, Gallery, Label, PageSection } from '@patternfly/react-core';
+import { Alert, AlertActionCloseButton, Button, Gallery, PageSection } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
@@ -10,6 +10,7 @@ import {
   PageHeader,
   SimpleForm,
   StatCard,
+  StatusLabel,
 } from './components';
 
 interface Pipeline {
@@ -27,12 +28,10 @@ const PIPELINES: Pipeline[] = [
   { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960 },
 ];
 
-const STATUS_COLOR = { Active: 'green', Paused: 'orange', Failed: 'red' } as const;
-
 const COLUMNS: Column<Pipeline>[] = [
   { key: 'name', label: 'Name', sortable: true },
   { key: 'owner', label: 'Owner', sortable: true },
-  { key: 'status', label: 'Status', render: (p) => <Label color={STATUS_COLOR[p.status]}>{p.status}</Label> },
+  { key: 'status', label: 'Status', render: (p) => <StatusLabel status={p.status} isCompact /> },
   { key: 'runs', label: 'Runs', sortable: true },
 ];
 

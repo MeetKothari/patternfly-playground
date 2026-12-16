@@ -9,3 +9,5 @@ export { SimpleForm } from './SimpleForm';
 export type { SimpleFormValues } from './SimpleForm';
 export { PageHeader } from './PageHeader';
 export type { BreadcrumbLink } from './PageHeader';
+export { StatusLabel, DEFAULT_STATUS_MAP } from './StatusLabel';
+export type { LabelStatus } from './StatusLabel';

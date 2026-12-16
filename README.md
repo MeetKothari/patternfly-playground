@@ -26,15 +26,16 @@ Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`)
 
 All live in `src/components/` and are exported from `src/components/index.ts`.
 
-| Component        | What it does                                                   |
-| ---------------- | -------------------------------------------------------------- |
-| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area   |
-| `StatCard`       | One big number with an optional up/down trend label            |
-| `DataTable`      | Generic table with search, sortable columns and an empty state |
-| `EmptyStateView` | "Nothing here yet" screen with an optional action button       |
-| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes    |
-| `SimpleForm`     | Form with required fields and inline validation                |
-| `PageHeader`     | Page title with description, breadcrumb and action buttons     |
+| Component        | What it does                                                    |
+| ---------------- | --------------------------------------------------------------- |
+| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area    |
+| `StatCard`       | One big number with an optional up/down trend label             |
+| `DataTable`      | Generic table with search, sortable columns and an empty state  |
+| `EmptyStateView` | "Nothing here yet" screen with an optional action button        |
+| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes     |
+| `SimpleForm`     | Form with required fields and inline validation                 |
+| `PageHeader`     | Page title with description, breadcrumb and action buttons      |
+| `StatusLabel`    | Status text as a colored label (success, warning, danger, info) |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -67,6 +68,13 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
   actions={<Button variant="primary">Create pipeline</Button>}
 />
 ```
+
+```tsx
+<StatusLabel status="Failed" />                                   // red, danger icon
+<StatusLabel status="Archived" statusMap={{ archived: 'info' }} /> // custom mapping
+```
+
+Unknown statuses fall back to a neutral grey label. See `DEFAULT_STATUS_MAP` for the built-in words.
 
 ## Related
 
