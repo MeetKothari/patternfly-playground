@@ -38,14 +38,7 @@ interface AppShellProps {
  * Page shell: masthead with a sidebar toggle, plus a collapsible nav.
  * Wrap every page of the app in this.
  */
-export const AppShell: React.FC<AppShellProps> = ({
-  appName,
-  links,
-  activeId,
-  onNavigate,
-  headerTools,
-  children,
-}) => {
+export const AppShell: React.FC<AppShellProps> = ({ appName, links, activeId, onNavigate, headerTools, children }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
   const masthead = (

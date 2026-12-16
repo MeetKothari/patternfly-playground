@@ -1,15 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, AlertActionCloseButton, Button, Gallery, Label, PageSection, Title } from '@patternfly/react-core';
-import {
-  AppShell,
-  Column,
-  ConfirmModal,
-  DataTable,
-  EmptyStateView,
-  NavLink,
-  SimpleForm,
-  StatCard,
-} from './components';
+import { AppShell, Column, ConfirmModal, DataTable, EmptyStateView, NavLink, SimpleForm, StatCard } from './components';
 
 interface Pipeline {
   id: string;

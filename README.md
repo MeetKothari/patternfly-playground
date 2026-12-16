@@ -8,20 +8,25 @@ Starter components built on [PatternFly 6](https://www.patternfly.org/) and Reac
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check + production build
+npm run lint     # oxlint (correctness errors, suspicious warnings, React hooks, jsx-a11y)
+npm run format   # Prettier, rewrites files in place
+npm run format:check
 ```
+
+Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`) rather than ESLint, because the project is on TypeScript 7, which typescript-eslint can't parse with yet. Formatting is [Prettier](https://prettier.io/) (`.prettierrc.json`). See [ADR 0002](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0002-lint-with-oxlint-and-prettier.md).
 
 ## Components
 
 All live in `src/components/` and are exported from `src/components/index.ts`.
 
-| Component | What it does |
-| --- | --- |
-| `AppShell` | Page layout: masthead, collapsible sidebar nav, content area |
-| `StatCard` | One big number with an optional up/down trend label |
-| `DataTable` | Generic table with search, sortable columns and an empty state |
-| `EmptyStateView` | "Nothing here yet" screen with an optional action button |
-| `ConfirmModal` | "Are you sure?" dialog, with a `danger` variant for deletes |
-| `SimpleForm` | Form with required fields and inline validation |
+| Component        | What it does                                                   |
+| ---------------- | -------------------------------------------------------------- |
+| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area   |
+| `StatCard`       | One big number with an optional up/down trend label            |
+| `DataTable`      | Generic table with search, sortable columns and an empty state |
+| `EmptyStateView` | "Nothing here yet" screen with an optional action button       |
+| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes    |
+| `SimpleForm`     | Form with required fields and inline validation                |
 
 `src/App.tsx` is a demo with one page per component.
 

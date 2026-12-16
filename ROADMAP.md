@@ -3,7 +3,8 @@
 Small, self-contained steps, done roughly in order. Each one should leave the project building (`npm run build`). Tick an item off (`- [x]`) in the same commit that finishes it, and add new ideas at the bottom.
 
 ## Foundations
-- [ ] Add ESLint + Prettier config and `lint` / `format` scripts
+
+- [x] Add linter (oxlint, ESLint can't parse TS 7 yet) + Prettier config and `lint` / `format` scripts
 - [ ] Add Vitest + React Testing Library setup and a `test` script
 - [ ] Rendering test for `StatCard`
 - [ ] Rendering test for `EmptyStateView`
@@ -13,6 +14,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [ ] GitHub Actions workflow: install, lint, test, build on push
 
 ## More components
+
 - [ ] `PageHeader`: title, description, breadcrumb and action buttons
 - [ ] `StatusLabel`: maps a status string to a colored PatternFly `Label`
 - [ ] `ThemeToggle`: light/dark switch using PatternFly's dark theme class
@@ -27,6 +29,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [ ] `PaginatedTable`: `DataTable` variant with pagination
 
 ## Upgrades to existing components
+
 - [ ] `DataTable`: row selection with bulk actions
 - [ ] `DataTable`: pagination
 - [ ] `StatCard`: optional sparkline
@@ -34,6 +37,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [ ] `SimpleForm`: generalize into a field-config driven form
 
 ## Demo app and docs
+
 - [ ] Simple hash-based routing in the demo app
 - [ ] Demo page for each new component as it lands
 - [ ] Usage section in the README for each new component

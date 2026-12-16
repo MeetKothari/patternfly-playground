@@ -29,7 +29,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     aria-labelledby="confirm-modal-title"
     aria-describedby="confirm-modal-body"
   >
-    <ModalHeader title={title} labelId="confirm-modal-title" titleIconVariant={variant === 'danger' ? 'warning' : undefined} />
+    <ModalHeader
+      title={title}
+      labelId="confirm-modal-title"
+      titleIconVariant={variant === 'danger' ? 'warning' : undefined}
+    />
     <ModalBody id="confirm-modal-body">{message}</ModalBody>
     <ModalFooter>
       <Button variant={variant} onClick={onConfirm}>
