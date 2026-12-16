@@ -31,15 +31,22 @@ interface StatusLabelProps {
   isCompact?: boolean;
 }
 
-/** Shows a status string as a PatternFly `Label` with the matching color and icon. */
-export const StatusLabel: React.FC<StatusLabelProps> = ({ status, statusMap, isCompact = false }) => {
+/**
+ * Looks up the label status for a status string (trimmed, case-insensitive), checking
+ * `statusMap` before the defaults. Returns undefined for unknown statuses.
+ */
+export const resolveLabelStatus = (
+  status: string,
+  statusMap?: Readonly<Record<string, LabelStatus>>,
+): LabelStatus | undefined => {
   const key = status.trim().toLowerCase();
-  const mapped = statusMap?.[key] ?? DEFAULT_STATUS_MAP[key];
-
-  // An undefined status gives PatternFly's default neutral grey label.
-  return (
-    <Label status={mapped} isCompact={isCompact}>
-      {status}
-    </Label>
-  );
+  return statusMap?.[key] ?? DEFAULT_STATUS_MAP[key];
 };
+
+/** Shows a status string as a PatternFly `Label` with the matching color and icon. */
+export const StatusLabel: React.FC<StatusLabelProps> = ({ status, statusMap, isCompact = false }) => (
+  // An undefined status gives PatternFly's default neutral grey label.
+  <Label status={resolveLabelStatus(status, statusMap)} isCompact={isCompact}>
+    {status}
+  </Label>
+);

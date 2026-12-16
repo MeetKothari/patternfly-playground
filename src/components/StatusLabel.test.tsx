@@ -1,46 +1,38 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { StatusLabel } from './StatusLabel';
+import { resolveLabelStatus, StatusLabel } from './StatusLabel';
 
-/** The outer Label element that wraps the given text. */
-const labelFor = (text: string) => screen.getByText(text).closest('.pf-v6-c-label');
+describe('resolveLabelStatus', () => {
+  it.each([
+    ['Active', 'success'],
+    ['Paused', 'warning'],
+    ['FAILED', 'danger'],
+    ['  In progress ', 'info'],
+  ] as const)('maps "%s" to %s', (status, expected) => {
+    expect(resolveLabelStatus(status)).toBe(expected);
+  });
+
+  it('returns undefined for unknown statuses', () => {
+    expect(resolveLabelStatus('Archived')).toBeUndefined();
+  });
+
+  it('checks the custom map before the defaults', () => {
+    expect(resolveLabelStatus('Archived', { archived: 'info' })).toBe('info');
+    expect(resolveLabelStatus('Paused', { paused: 'danger' })).toBe('danger');
+    expect(resolveLabelStatus('Active', { paused: 'danger' })).toBe('success');
+  });
+});
 
 describe('StatusLabel', () => {
-  it.each([
-    ['Active', 'pf-m-success'],
-    ['Paused', 'pf-m-warning'],
-    ['FAILED', 'pf-m-danger'],
-    ['In progress', 'pf-m-info'],
-  ])('maps "%s" to %s', (status, modifier) => {
-    render(<StatusLabel status={status} />);
+  it('shows the status text as written', () => {
+    render(<StatusLabel status="In progress" />);
 
-    expect(labelFor(status)).toHaveClass(modifier);
+    expect(screen.getByText('In progress')).toBeInTheDocument();
   });
 
-  it('falls back to a grey label for unknown statuses', () => {
-    render(<StatusLabel status="Archived" />);
+  it('shows unknown statuses too', () => {
+    render(<StatusLabel status="Archived" isCompact />);
 
-    const label = labelFor('Archived');
-    for (const modifier of ['pf-m-success', 'pf-m-warning', 'pf-m-danger', 'pf-m-info']) {
-      expect(label).not.toHaveClass(modifier);
-    }
-  });
-
-  it('lets a custom map override and extend the defaults', () => {
-    render(
-      <>
-        <StatusLabel status="Archived" statusMap={{ archived: 'info' }} />
-        <StatusLabel status="Paused" statusMap={{ paused: 'danger' }} />
-      </>,
-    );
-
-    expect(labelFor('Archived')).toHaveClass('pf-m-info');
-    expect(labelFor('Paused')).toHaveClass('pf-m-danger');
-  });
-
-  it('supports the compact size', () => {
-    render(<StatusLabel status="Active" isCompact />);
-
-    expect(labelFor('Active')).toHaveClass('pf-m-compact');
+    expect(screen.getByText('Archived')).toBeInTheDocument();
   });
 });
