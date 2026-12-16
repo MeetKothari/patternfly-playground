@@ -6,6 +6,8 @@ interface EmptyStateViewProps {
   title: string;
   message: string;
   /** Icon component; defaults to a cube. */
+  // Matches PatternFly's own `EmptyState` icon prop type.
+  // oxlint-disable-next-line typescript/no-explicit-any
   icon?: React.ComponentType<any>;
   actionLabel?: string;
   onAction?: () => void;
