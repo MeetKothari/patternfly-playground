@@ -33,8 +33,9 @@ export function DataTable<T>({ ariaLabel, columns, rows, rowKey, searchKey, tool
     const q = query.trim().toLowerCase();
     const result = searchKey && q ? rows.filter((r) => String(r[searchKey]).toLowerCase().includes(q)) : [...rows];
 
-    if (sortIndex !== undefined) {
-      const key = columns[sortIndex].key;
+    const sortColumn = sortIndex === undefined ? undefined : columns[sortIndex];
+    if (sortColumn) {
+      const key = sortColumn.key;
       result.sort((a, b) => {
         const av = a[key];
         const bv = b[key];
