@@ -6,7 +6,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 
 - [x] Add linter (oxlint, ESLint can't parse TS 7 yet) + Prettier config and `lint` / `format` scripts
 - [x] Add Vitest + React Testing Library setup and a `test` script
-- [ ] Rendering test for `StatCard`
+- [x] Rendering test for `StatCard`
 - [ ] Rendering test for `EmptyStateView`
 - [ ] Rendering test for `DataTable` (search, sort, empty state)
 - [ ] Rendering test for `ConfirmModal`
