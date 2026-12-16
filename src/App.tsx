@@ -20,10 +20,10 @@ interface Pipeline {
 }
 
 const PIPELINES: Pipeline[] = [
-  { id: '1', name: 'nightly-sync', owner: 'meet', status: 'Active', runs: 412 },
-  { id: '2', name: 'backfill-2026', owner: 'meet', status: 'Paused', runs: 37 },
-  { id: '3', name: 'metrics-export', owner: 'alex', status: 'Failed', runs: 128 },
-  { id: '4', name: 'schema-check', owner: 'meet', status: 'Active', runs: 960 },
+  { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active', runs: 412 },
+  { id: '2', name: 'backfill-2026', owner: 'data-team', status: 'Paused', runs: 37 },
+  { id: '3', name: 'metrics-export', owner: 'platform-team', status: 'Failed', runs: 128 },
+  { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960 },
 ];
 
 const STATUS_COLOR = { Active: 'green', Paused: 'orange', Failed: 'red' } as const;
