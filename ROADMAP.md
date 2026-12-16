@@ -8,7 +8,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] Add Vitest + React Testing Library setup and a `test` script
 - [x] Rendering test for `StatCard`
 - [x] Rendering test for `EmptyStateView`
-- [ ] Rendering test for `DataTable` (search, sort, empty state)
+- [x] Rendering test for `DataTable` (search, sort, empty state)
 - [ ] Rendering test for `ConfirmModal`
 - [ ] Rendering test for `SimpleForm` (validation)
 - [ ] GitHub Actions workflow: install, lint, test, build on push
