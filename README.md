@@ -11,7 +11,9 @@ npm run build    # type-check + production build
 npm run lint     # oxlint (correctness errors, suspicious warnings, React hooks, jsx-a11y)
 npm run format   # Prettier, rewrites files in place
 npm run format:check
-npm run check    # typecheck + lint + format check, all at once
+npm test         # Vitest + React Testing Library, run once
+npm run test:watch
+npm run check    # typecheck + lint + format check + tests, all at once
 ```
 
 A pre-commit hook ([simple-git-hooks](https://github.com/toplenboren/simple-git-hooks) + [lint-staged](https://github.com/lint-staged/lint-staged)) runs oxlint and Prettier on staged files. It installs itself on `npm install`.
@@ -32,6 +34,8 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `SimpleForm`     | Form with required fields and inline validation                |
 
 `src/App.tsx` is a demo with one page per component.
+
+Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts` adds the jest-dom matchers (`toBeInTheDocument()` and friends) and cleans up between tests.
 
 ## Quick examples
 
