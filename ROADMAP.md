@@ -11,7 +11,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] Rendering test for `DataTable` (search, sort, empty state)
 - [x] Rendering test for `ConfirmModal`
 - [x] Rendering test for `SimpleForm` (validation)
-- [ ] GitHub Actions workflow: install, lint, test, build on push
+- [x] GitHub Actions workflow: install, lint, test, build on push
 
 ## More components
 

@@ -1,5 +1,7 @@
 # PatternFly Playground
 
+[![CI](https://github.com/MeetKothari/patternfly-playground/actions/workflows/ci.yml/badge.svg)](https://github.com/MeetKothari/patternfly-playground/actions/workflows/ci.yml)
+
 Starter components built on [PatternFly 6](https://www.patternfly.org/) and React, meant to be copied into other projects or tweaked here.
 
 ## Run it
