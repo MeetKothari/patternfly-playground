@@ -7,3 +7,5 @@ export type { Column } from './DataTable';
 export { ConfirmModal } from './ConfirmModal';
 export { SimpleForm } from './SimpleForm';
 export type { SimpleFormValues } from './SimpleForm';
+export { PageHeader } from './PageHeader';
+export type { BreadcrumbLink } from './PageHeader';

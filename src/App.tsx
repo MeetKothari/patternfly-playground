@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, AlertActionCloseButton, Button, Gallery, Label, PageSection, Title } from '@patternfly/react-core';
+import { Alert, AlertActionCloseButton, Button, Gallery, Label, PageSection } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
@@ -7,6 +7,7 @@ import {
   DataTable,
   EmptyStateView,
   type NavLink,
+  PageHeader,
   SimpleForm,
   StatCard,
 } from './components';
@@ -35,11 +36,15 @@ const COLUMNS: Column<Pipeline>[] = [
   { key: 'runs', label: 'Runs', sortable: true },
 ];
 
-const LINKS: NavLink[] = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'table', label: 'Data table' },
-  { id: 'form', label: 'Form' },
-  { id: 'empty', label: 'Empty state' },
+interface DemoPage extends NavLink {
+  description: string;
+}
+
+const LINKS: DemoPage[] = [
+  { id: 'dashboard', label: 'Dashboard', description: 'StatCard tiles in a responsive gallery.' },
+  { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
+  { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
+  { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
 ];
 
 /** Demo app: one page per component so each can be tried in isolation. */
@@ -47,11 +52,16 @@ export const App: React.FC = () => {
   const [page, setPage] = useState('dashboard');
   const [isModalOpen, setModalOpen] = useState(false);
   const [notice, setNotice] = useState('');
+  const current = LINKS.find((l) => l.id === page);
 
   return (
     <AppShell appName="PatternFly Playground" links={LINKS} activeId={page} onNavigate={setPage}>
       <PageSection>
-        <Title headingLevel="h1">{LINKS.find((l) => l.id === page)?.label}</Title>
+        <PageHeader
+          title={current?.label ?? ''}
+          description={current?.description}
+          breadcrumbs={[{ label: 'Playground', to: '#' }, { label: current?.label ?? '' }]}
+        />
       </PageSection>
 
       <PageSection>

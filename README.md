@@ -34,6 +34,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `EmptyStateView` | "Nothing here yet" screen with an optional action button       |
 | `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes    |
 | `SimpleForm`     | Form with required fields and inline validation                |
+| `PageHeader`     | Page title with description, breadcrumb and action buttons     |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -55,6 +56,15 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
   rows={pipelines}
   rowKey={(p) => p.id}
   searchKey="name"
+/>
+```
+
+```tsx
+<PageHeader
+  title="Pipelines"
+  description="Everything that syncs data into the warehouse."
+  breadcrumbs={[{ label: 'Home', to: '#/' }, { label: 'Pipelines' }]}
+  actions={<Button variant="primary">Create pipeline</Button>}
 />
 ```
 
