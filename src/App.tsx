@@ -11,6 +11,7 @@ import {
   SimpleForm,
   StatCard,
   StatusLabel,
+  ThemeToggle,
 } from './components';
 
 interface Pipeline {
@@ -54,7 +55,13 @@ export const App: React.FC = () => {
   const current = LINKS.find((l) => l.id === page);
 
   return (
-    <AppShell appName="PatternFly Playground" links={LINKS} activeId={page} onNavigate={setPage}>
+    <AppShell
+      appName="PatternFly Playground"
+      links={LINKS}
+      activeId={page}
+      onNavigate={setPage}
+      headerTools={<ThemeToggle />}
+    >
       <PageSection>
         <PageHeader
           title={current?.label ?? ''}

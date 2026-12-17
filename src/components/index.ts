@@ -11,3 +11,5 @@ export { PageHeader } from './PageHeader';
 export type { BreadcrumbLink } from './PageHeader';
 export { StatusLabel, DEFAULT_STATUS_MAP, resolveLabelStatus } from './StatusLabel';
 export type { LabelStatus } from './StatusLabel';
+export { ThemeToggle, useTheme, DARK_THEME_CLASS } from './ThemeToggle';
+export type { Theme } from './ThemeToggle';

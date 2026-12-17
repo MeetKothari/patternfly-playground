@@ -36,6 +36,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `SimpleForm`     | Form with required fields and inline validation                 |
 | `PageHeader`     | Page title with description, breadcrumb and action buttons      |
 | `StatusLabel`    | Status text as a colored label (success, warning, danger, info) |
+| `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class           |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -75,6 +76,12 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
 ```
 
 Unknown statuses fall back to a neutral grey label. See `DEFAULT_STATUS_MAP` for the built-in words.
+
+```tsx
+<AppShell appName="My app" links={links} activeId={page} onNavigate={setPage} headerTools={<ThemeToggle />}>
+```
+
+`ThemeToggle` adds or removes `pf-v6-theme-dark` on `<html>`, so every PatternFly component and token follows. The choice is saved in localStorage; with nothing saved it follows the OS `prefers-color-scheme`. Use the `useTheme()` hook if you need the current theme elsewhere. See [ADR 0005](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0005-dark-theme-via-patternfly-class.md).
 
 ## Related
 
