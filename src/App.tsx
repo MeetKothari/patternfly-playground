@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, AlertActionCloseButton, Button, Gallery, PageSection } from '@patternfly/react-core';
+import { Button, Flex, Gallery, PageSection } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
@@ -12,6 +12,8 @@ import {
   StatCard,
   StatusLabel,
   ThemeToggle,
+  ToastProvider,
+  useToast,
 } from './components';
 
 interface Pipeline {
@@ -45,13 +47,21 @@ const LINKS: DemoPage[] = [
   { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
+  { id: 'toasts', label: 'Toasts', description: 'ToastProvider and useToast() for top-right notifications.' },
 ];
 
 /** Demo app: one page per component so each can be tried in isolation. */
-export const App: React.FC = () => {
+export const App: React.FC = () => (
+  <ToastProvider>
+    <Demo />
+  </ToastProvider>
+);
+
+const Demo: React.FC = () => {
   const [page, setPage] = useState('dashboard');
   const [isModalOpen, setModalOpen] = useState(false);
-  const [notice, setNotice] = useState('');
+  const { addToast } = useToast();
+  const notify = (title: string) => addToast({ title, variant: 'success' });
   const current = LINKS.find((l) => l.id === page);
 
   return (
@@ -71,15 +81,6 @@ export const App: React.FC = () => {
       </PageSection>
 
       <PageSection>
-        {notice && (
-          <Alert
-            variant="success"
-            title={notice}
-            actionClose={<AlertActionCloseButton onClose={() => setNotice('')} />}
-            style={{ marginBottom: 'var(--pf-t--global--spacer--md)' }}
-          />
-        )}
-
         {page === 'dashboard' && (
           <Gallery hasGutter minWidths={{ default: '220px' }}>
             <StatCard title="Pipelines" value={PIPELINES.length} footer="Total configured" />
@@ -106,7 +107,7 @@ export const App: React.FC = () => {
         {page === 'form' && (
           <SimpleForm
             roles={['Viewer', 'Editor', 'Admin']}
-            onSubmit={(v) => setNotice(`Saved ${v.name} as ${v.role}`)}
+            onSubmit={(v) => notify(`Saved ${v.name} as ${v.role}`)}
             onCancel={() => setPage('dashboard')}
           />
         )}
@@ -116,8 +117,35 @@ export const App: React.FC = () => {
             title="No pipelines yet"
             message="Create your first pipeline to start syncing data."
             actionLabel="Create pipeline"
-            onAction={() => setNotice('Create clicked')}
+            onAction={() => notify('Create clicked')}
           />
+        )}
+
+        {page === 'toasts' && (
+          <Flex>
+            <Button variant="secondary" onClick={() => notify('Pipeline saved')}>
+              Success toast
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                addToast({
+                  title: 'Run failed',
+                  variant: 'danger',
+                  description: 'metrics-export stopped at step 3. This one stays until closed.',
+                  timeout: false,
+                })
+              }
+            >
+              Danger toast (sticky)
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => addToast({ title: 'Sync is queued', description: 'It starts in about a minute.' })}
+            >
+              Info toast
+            </Button>
+          </Flex>
         )}
       </PageSection>
 
@@ -129,7 +157,7 @@ export const App: React.FC = () => {
         variant="danger"
         onConfirm={() => {
           setModalOpen(false);
-          setNotice('Pretend-deleted everything');
+          notify('Pretend-deleted everything');
         }}
         onCancel={() => setModalOpen(false)}
       />

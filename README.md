@@ -26,17 +26,18 @@ Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`)
 
 All live in `src/components/` and are exported from `src/components/index.ts`.
 
-| Component        | What it does                                                    |
-| ---------------- | --------------------------------------------------------------- |
-| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area    |
-| `StatCard`       | One big number with an optional up/down trend label             |
-| `DataTable`      | Generic table with search, sortable columns and an empty state  |
-| `EmptyStateView` | "Nothing here yet" screen with an optional action button        |
-| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes     |
-| `SimpleForm`     | Form with required fields and inline validation                 |
-| `PageHeader`     | Page title with description, breadcrumb and action buttons      |
-| `StatusLabel`    | Status text as a colored label (success, warning, danger, info) |
-| `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class           |
+| Component        | What it does                                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area     |
+| `StatCard`       | One big number with an optional up/down trend label              |
+| `DataTable`      | Generic table with search, sortable columns and an empty state   |
+| `EmptyStateView` | "Nothing here yet" screen with an optional action button         |
+| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes      |
+| `SimpleForm`     | Form with required fields and inline validation                  |
+| `PageHeader`     | Page title with description, breadcrumb and action buttons       |
+| `StatusLabel`    | Status text as a colored label (success, warning, danger, info)  |
+| `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class            |
+| `ToastProvider`  | Toast notifications in a top-right alert group, via `useToast()` |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -82,6 +83,20 @@ Unknown statuses fall back to a neutral grey label. See `DEFAULT_STATUS_MAP` for
 ```
 
 `ThemeToggle` adds or removes `pf-v6-theme-dark` on `<html>`, so every PatternFly component and token follows. The choice is saved in localStorage; with nothing saved it follows the OS `prefers-color-scheme`. Use the `useTheme()` hook if you need the current theme elsewhere. See [ADR 0005](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0005-dark-theme-via-patternfly-class.md).
+
+```tsx
+// Once, near the root:
+<ToastProvider>
+  <App />
+</ToastProvider>;
+
+// Anywhere below it:
+const { addToast } = useToast();
+addToast({ title: 'Pipeline saved', variant: 'success' });
+addToast({ title: 'Run failed', variant: 'danger', description: 'Step 3 timed out.', timeout: false });
+```
+
+Toasts close themselves after 8 seconds (`defaultTimeout`) unless they set `timeout: false`; PatternFly pauses the countdown while the pointer or focus is on one. Only the newest 4 (`maxVisible`) are shown, with a "Dismiss N older notifications" link for the rest. The group is a live region, so screen readers announce new toasts. State lives in React context, no extra library; see [ADR 0006](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0006-toast-state-in-react-context.md).
 
 ## Related
 

@@ -13,3 +13,5 @@ export { StatusLabel, DEFAULT_STATUS_MAP, resolveLabelStatus } from './StatusLab
 export type { LabelStatus } from './StatusLabel';
 export { ThemeToggle, useTheme, DARK_THEME_CLASS } from './ThemeToggle';
 export type { Theme } from './ThemeToggle';
+export { ToastProvider, useToast } from './ToastProvider';
+export type { ToastOptions, ToastVariant } from './ToastProvider';
