@@ -17,3 +17,4 @@ export { ToastProvider, useToast } from './ToastProvider';
 export type { ToastOptions, ToastVariant } from './ToastProvider';
 export { LoadingState } from './LoadingState';
 export type { LoadingVariant } from './LoadingState';
+export { ErrorState } from './ErrorState';

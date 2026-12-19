@@ -39,6 +39,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class            |
 | `ToastProvider`  | Toast notifications in a top-right alert group, via `useToast()` |
 | `LoadingState`   | Spinner, or a skeleton table or card, while data loads           |
+| `ErrorState`     | Error screen with a danger icon and a retry button               |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -106,6 +107,17 @@ Toasts close themselves after 8 seconds (`defaultTimeout`) unless they set `time
 ```
 
 The skeleton variants are one `role="status"` region with `aria-busy` and the `label` as its name, so screen readers hear one "Loading…" rather than every placeholder block.
+
+```tsx
+<ErrorState
+  title="Pipelines failed to load"
+  message="The pipelines service did not respond. Try again in a moment."
+  onRetry={refetch}
+  isRetrying={isFetching} // spinner in the button, and it can't be double-clicked
+/>
+```
+
+Leave out `onRetry` for errors a retry can't fix; the button is hidden then.
 
 ## Related
 

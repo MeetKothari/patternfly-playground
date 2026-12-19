@@ -6,6 +6,7 @@ import {
   ConfirmModal,
   DataTable,
   EmptyStateView,
+  ErrorState,
   LoadingState,
   type NavLink,
   PageHeader,
@@ -49,6 +50,11 @@ const LINKS: DemoPage[] = [
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
+  {
+    id: 'error',
+    label: 'Error state',
+    description: 'ErrorState with a retry button that shows a spinner while it retries.',
+  },
   { id: 'toasts', label: 'Toasts', description: 'ToastProvider and useToast() for top-right notifications.' },
 ];
 
@@ -62,8 +68,17 @@ export const App: React.FC = () => (
 const Demo: React.FC = () => {
   const [page, setPage] = useState('dashboard');
   const [isModalOpen, setModalOpen] = useState(false);
+  const [isRetrying, setRetrying] = useState(false);
   const { addToast } = useToast();
   const notify = (title: string) => addToast({ title, variant: 'success' });
+  // Pretend retry: spin for a moment, then fail again.
+  const retry = () => {
+    setRetrying(true);
+    setTimeout(() => {
+      setRetrying(false);
+      addToast({ title: 'Still failing', variant: 'danger', description: 'This demo never recovers.' });
+    }, 1500);
+  };
   const current = LINKS.find((l) => l.id === page);
 
   return (
@@ -136,6 +151,15 @@ const Demo: React.FC = () => {
               <LoadingState variant="card" label="Loading failures" />
             </Gallery>
           </Stack>
+        )}
+
+        {page === 'error' && (
+          <ErrorState
+            title="Pipelines failed to load"
+            message="The pipelines service did not respond. Try again in a moment."
+            onRetry={retry}
+            isRetrying={isRetrying}
+          />
         )}
 
         {page === 'toasts' && (
