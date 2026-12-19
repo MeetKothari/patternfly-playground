@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Button, Flex, Gallery, PageSection } from '@patternfly/react-core';
+import { Button, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
   ConfirmModal,
   DataTable,
   EmptyStateView,
+  LoadingState,
   type NavLink,
   PageHeader,
   SimpleForm,
@@ -47,6 +48,7 @@ const LINKS: DemoPage[] = [
   { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
+  { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
   { id: 'toasts', label: 'Toasts', description: 'ToastProvider and useToast() for top-right notifications.' },
 ];
 
@@ -119,6 +121,21 @@ const Demo: React.FC = () => {
             actionLabel="Create pipeline"
             onAction={() => notify('Create clicked')}
           />
+        )}
+
+        {page === 'loading' && (
+          <Stack hasGutter>
+            <Title headingLevel="h2">Spinner</Title>
+            <LoadingState label="Loading page" />
+            <Title headingLevel="h2">Table skeleton</Title>
+            <LoadingState variant="table" label="Loading pipelines" rows={4} columns={4} />
+            <Title headingLevel="h2">Card skeletons</Title>
+            <Gallery hasGutter minWidths={{ default: '220px' }}>
+              <LoadingState variant="card" label="Loading pipeline count" />
+              <LoadingState variant="card" label="Loading weekly runs" />
+              <LoadingState variant="card" label="Loading failures" />
+            </Gallery>
+          </Stack>
         )}
 
         {page === 'toasts' && (

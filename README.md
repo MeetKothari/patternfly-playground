@@ -38,6 +38,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `StatusLabel`    | Status text as a colored label (success, warning, danger, info)  |
 | `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class            |
 | `ToastProvider`  | Toast notifications in a top-right alert group, via `useToast()` |
+| `LoadingState`   | Spinner, or a skeleton table or card, while data loads           |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -97,6 +98,14 @@ addToast({ title: 'Run failed', variant: 'danger', description: 'Step 3 timed ou
 ```
 
 Toasts close themselves after 8 seconds (`defaultTimeout`) unless they set `timeout: false`; PatternFly pauses the countdown while the pointer or focus is on one. Only the newest 4 (`maxVisible`) are shown, with a "Dismiss N older notifications" link for the rest. The group is a live region, so screen readers announce new toasts. State lives in React context, no extra library; see [ADR 0006](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0006-toast-state-in-react-context.md).
+
+```tsx
+<LoadingState label="Loading pipelines" />                                // centered spinner
+<LoadingState variant="table" label="Loading pipelines" rows={5} columns={4} />
+<LoadingState variant="card" label="Loading weekly runs" />               // shaped like a StatCard
+```
+
+The skeleton variants are one `role="status"` region with `aria-busy` and the `label` as its name, so screen readers hear one "Loading…" rather than every placeholder block.
 
 ## Related
 

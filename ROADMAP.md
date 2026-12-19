@@ -19,7 +19,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] `StatusLabel`: maps a status string to a colored PatternFly `Label`
 - [x] `ThemeToggle`: light/dark switch using PatternFly's dark theme class
 - [x] `ToastProvider`: alert-group notifications with a `useToast()` hook
-- [ ] `LoadingState`: skeleton/spinner placeholder for tables and cards
+- [x] `LoadingState`: skeleton/spinner placeholder for tables and cards
 - [ ] `ErrorState`: error empty state with a retry button
 - [ ] `FilterToolbar`: search + select filter + clear-all chips
 - [ ] `DetailDrawer`: side drawer that opens with row details

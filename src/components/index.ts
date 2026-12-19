@@ -15,3 +15,5 @@ export { ThemeToggle, useTheme, DARK_THEME_CLASS } from './ThemeToggle';
 export type { Theme } from './ThemeToggle';
 export { ToastProvider, useToast } from './ToastProvider';
 export type { ToastOptions, ToastVariant } from './ToastProvider';
+export { LoadingState } from './LoadingState';
+export type { LoadingVariant } from './LoadingState';
