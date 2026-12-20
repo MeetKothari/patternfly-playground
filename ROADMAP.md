@@ -21,7 +21,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] `ToastProvider`: alert-group notifications with a `useToast()` hook
 - [x] `LoadingState`: skeleton/spinner placeholder for tables and cards
 - [x] `ErrorState`: error empty state with a retry button
-- [ ] `FilterToolbar`: search + select filter + clear-all chips
+- [x] `FilterToolbar`: search + select filter + clear-all chips
 - [ ] `DetailDrawer`: side drawer that opens with row details
 - [ ] `KeyValueList`: description list for showing an item's fields
 - [ ] `Wizard` example: three-step create flow

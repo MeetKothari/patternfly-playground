@@ -18,3 +18,5 @@ export type { ToastOptions, ToastVariant } from './ToastProvider';
 export { LoadingState } from './LoadingState';
 export type { LoadingVariant } from './LoadingState';
 export { ErrorState } from './ErrorState';
+export { FilterToolbar } from './FilterToolbar';
+export type { FilterCategory, FilterSelections } from './FilterToolbar';

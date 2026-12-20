@@ -40,6 +40,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `ToastProvider`  | Toast notifications in a top-right alert group, via `useToast()` |
 | `LoadingState`   | Spinner, or a skeleton table or card, while data loads           |
 | `ErrorState`     | Error screen with a danger icon and a retry button               |
+| `FilterToolbar`  | Search box, checkbox select filters and removable filter chips   |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -118,6 +119,24 @@ The skeleton variants are one `role="status"` region with `aria-busy` and the `l
 ```
 
 Leave out `onRetry` for errors a retry can't fix; the button is hidden then.
+
+```tsx
+const [search, setSearch] = useState('');
+const [selections, setSelections] = useState<FilterSelections>({});
+
+<FilterToolbar
+  searchValue={search}
+  onSearchChange={setSearch}
+  categories={[
+    { id: 'status', label: 'Status', options: ['Active', 'Paused', 'Failed'] },
+    { id: 'owner', label: 'Owner', options: ['data-team', 'platform-team'] },
+  ]}
+  selections={selections} // e.g. { status: ['Failed'] }
+  onSelectionsChange={setSelections}
+/>;
+```
+
+`FilterToolbar` is controlled and doesn't filter anything itself: you get the search text and the checked options per category, and filter your rows however fits. Checked options show as chips grouped by category; "Clear all filters" resets both the chips and the search box. The Filters demo page shows it driving a `DataTable`.
 
 ## Related
 

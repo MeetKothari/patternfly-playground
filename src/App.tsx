@@ -7,6 +7,8 @@ import {
   DataTable,
   EmptyStateView,
   ErrorState,
+  FilterToolbar,
+  type FilterSelections,
   LoadingState,
   type NavLink,
   PageHeader,
@@ -33,6 +35,22 @@ const PIPELINES: Pipeline[] = [
   { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960 },
 ];
 
+const FILTER_CATEGORIES = [
+  { id: 'status', label: 'Status', options: ['Active', 'Paused', 'Failed'] },
+  { id: 'owner', label: 'Owner', options: ['data-team', 'platform-team'] },
+];
+
+/** True when the pipeline matches the search text and every category with something checked. */
+const matchesFilters = (p: Pipeline, search: string, selections: FilterSelections) => {
+  const q = search.trim().toLowerCase();
+  if (q && !p.name.toLowerCase().includes(q)) {
+    return false;
+  }
+  return Object.entries(selections).every(
+    ([id, values]) => values.length === 0 || values.includes(String(p[id as keyof Pipeline])),
+  );
+};
+
 const COLUMNS: Column<Pipeline>[] = [
   { key: 'name', label: 'Name', sortable: true },
   { key: 'owner', label: 'Owner', sortable: true },
@@ -47,6 +65,11 @@ interface DemoPage extends NavLink {
 const LINKS: DemoPage[] = [
   { id: 'dashboard', label: 'Dashboard', description: 'StatCard tiles in a responsive gallery.' },
   { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
+  {
+    id: 'filters',
+    label: 'Filters',
+    description: 'FilterToolbar with a search box, checkbox selects and removable filter chips.',
+  },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
@@ -69,6 +92,9 @@ const Demo: React.FC = () => {
   const [page, setPage] = useState('dashboard');
   const [isModalOpen, setModalOpen] = useState(false);
   const [isRetrying, setRetrying] = useState(false);
+  const [search, setSearch] = useState('');
+  const [selections, setSelections] = useState<FilterSelections>({});
+  const filtered = PIPELINES.filter((p) => matchesFilters(p, search, selections));
   const { addToast } = useToast();
   const notify = (title: string) => addToast({ title, variant: 'success' });
   // Pretend retry: spin for a moment, then fail again.
@@ -119,6 +145,33 @@ const Demo: React.FC = () => {
               </Button>
             }
           />
+        )}
+
+        {page === 'filters' && (
+          <>
+            <FilterToolbar
+              ariaLabel="Pipeline filters"
+              searchValue={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Search by name"
+              categories={FILTER_CATEGORIES}
+              selections={selections}
+              onSelectionsChange={setSelections}
+            />
+            {filtered.length === 0 ? (
+              <EmptyStateView
+                title="No matching pipelines"
+                message="Try removing a filter or changing the search."
+                actionLabel="Clear all filters"
+                onAction={() => {
+                  setSearch('');
+                  setSelections({});
+                }}
+              />
+            ) : (
+              <DataTable ariaLabel="Filtered pipelines" columns={COLUMNS} rows={filtered} rowKey={(p) => p.id} />
+            )}
+          </>
         )}
 
         {page === 'form' && (
