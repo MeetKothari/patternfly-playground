@@ -20,3 +20,4 @@ export type { LoadingVariant } from './LoadingState';
 export { ErrorState } from './ErrorState';
 export { FilterToolbar } from './FilterToolbar';
 export type { FilterCategory, FilterSelections } from './FilterToolbar';
+export { DetailDrawer } from './DetailDrawer';

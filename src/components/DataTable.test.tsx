@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { type Column, DataTable } from './DataTable';
 
 interface Row {
@@ -74,5 +74,32 @@ describe('DataTable', () => {
 
     expect(screen.getByText('There is nothing to show yet.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  });
+
+  it('calls onRowClick from a click or the keyboard and marks the selected row', async () => {
+    const onRowClick = vi.fn<(row: Row) => void>();
+    render(
+      <DataTable
+        ariaLabel="Pipelines"
+        columns={COLUMNS}
+        rows={ROWS}
+        rowKey={(r) => r.id}
+        onRowClick={onRowClick}
+        selectedRowKey="2"
+      />,
+    );
+    const [first, second, third] = within(screen.getByRole('grid', { name: 'Pipelines' }))
+      .getAllByRole('row')
+      .slice(1) as [HTMLElement, HTMLElement, HTMLElement];
+
+    await userEvent.click(within(first).getByText('nightly-sync'));
+    expect(onRowClick).toHaveBeenLastCalledWith(ROWS[0]);
+
+    third.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onRowClick).toHaveBeenLastCalledWith(ROWS[2]);
+
+    expect(second).toHaveClass('pf-m-selected');
+    expect(first).not.toHaveClass('pf-m-selected');
   });
 });

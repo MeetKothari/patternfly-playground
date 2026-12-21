@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Button, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
+import { Button, Content, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
   ConfirmModal,
   DataTable,
+  DetailDrawer,
   EmptyStateView,
   ErrorState,
   FilterToolbar,
@@ -70,6 +71,11 @@ const LINKS: DemoPage[] = [
     label: 'Filters',
     description: 'FilterToolbar with a search box, checkbox selects and removable filter chips.',
   },
+  {
+    id: 'drawer',
+    label: 'Detail drawer',
+    description: 'DetailDrawer: click a table row (or press Enter on it) to see its details in a side panel.',
+  },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
@@ -94,6 +100,8 @@ const Demo: React.FC = () => {
   const [isRetrying, setRetrying] = useState(false);
   const [search, setSearch] = useState('');
   const [selections, setSelections] = useState<FilterSelections>({});
+  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const selected = PIPELINES.find((p) => p.id === selectedId);
   const filtered = PIPELINES.filter((p) => matchesFilters(p, search, selections));
   const { addToast } = useToast();
   const notify = (title: string) => addToast({ title, variant: 'success' });
@@ -172,6 +180,34 @@ const Demo: React.FC = () => {
               <DataTable ariaLabel="Filtered pipelines" columns={COLUMNS} rows={filtered} rowKey={(p) => p.id} />
             )}
           </>
+        )}
+
+        {page === 'drawer' && (
+          <DetailDrawer
+            isOpen={selected !== undefined}
+            title={selected?.name}
+            onClose={() => setSelectedId(undefined)}
+            details={
+              selected && (
+                <Content>
+                  <p>Owner: {selected.owner}</p>
+                  <p>
+                    Status: <StatusLabel status={selected.status} isCompact />
+                  </p>
+                  <p>Runs: {selected.runs}</p>
+                </Content>
+              )
+            }
+          >
+            <DataTable
+              ariaLabel="Pipelines with details"
+              columns={COLUMNS}
+              rows={PIPELINES}
+              rowKey={(p) => p.id}
+              onRowClick={(p) => setSelectedId(p.id)}
+              selectedRowKey={selectedId}
+            />
+          </DetailDrawer>
         )}
 
         {page === 'form' && (

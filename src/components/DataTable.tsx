@@ -21,10 +21,23 @@ interface DataTableProps<T> {
   searchKey?: keyof T & string;
   /** Extra toolbar items (filters, buttons) shown after the search box. */
   toolbarItems?: React.ReactNode;
+  /** Makes rows clickable (and focusable, opened with Enter or Space). */
+  onRowClick?: (row: T) => void;
+  /** Key of the row to highlight as selected, e.g. the one shown in a detail drawer. */
+  selectedRowKey?: string;
 }
 
 /** Generic table with search, column sorting and an empty state. */
-export function DataTable<T>({ ariaLabel, columns, rows, rowKey, searchKey, toolbarItems }: DataTableProps<T>) {
+export function DataTable<T>({
+  ariaLabel,
+  columns,
+  rows,
+  rowKey,
+  searchKey,
+  toolbarItems,
+  onRowClick,
+  selectedRowKey,
+}: DataTableProps<T>) {
   const [query, setQuery] = useState('');
   const [sortIndex, setSortIndex] = useState<number | undefined>();
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -97,7 +110,12 @@ export function DataTable<T>({ ariaLabel, columns, rows, rowKey, searchKey, tool
           </Thead>
           <Tbody>
             {visible.map((row) => (
-              <Tr key={rowKey(row)}>
+              <Tr
+                key={rowKey(row)}
+                isClickable={!!onRowClick}
+                onRowClick={onRowClick ? () => onRowClick(row) : undefined}
+                isRowSelected={selectedRowKey !== undefined && rowKey(row) === selectedRowKey}
+              >
                 {columns.map((col) => (
                   <Td key={col.key} dataLabel={col.label}>
                     {col.render ? col.render(row) : String(row[col.key])}

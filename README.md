@@ -41,6 +41,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `LoadingState`   | Spinner, or a skeleton table or card, while data loads           |
 | `ErrorState`     | Error screen with a danger icon and a retry button               |
 | `FilterToolbar`  | Search box, checkbox select filters and removable filter chips   |
+| `DetailDrawer`   | Side panel with one item's details, beside a table or list       |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -137,6 +138,29 @@ const [selections, setSelections] = useState<FilterSelections>({});
 ```
 
 `FilterToolbar` is controlled and doesn't filter anything itself: you get the search text and the checked options per category, and filter your rows however fits. Checked options show as chips grouped by category; "Clear all filters" resets both the chips and the search box. The Filters demo page shows it driving a `DataTable`.
+
+```tsx
+const [selectedId, setSelectedId] = useState<string>();
+const selected = pipelines.find((p) => p.id === selectedId);
+
+<DetailDrawer
+  isOpen={selected !== undefined}
+  title={selected?.name}
+  onClose={() => setSelectedId(undefined)}
+  details={selected && <p>Owner: {selected.owner}</p>}
+>
+  <DataTable
+    ariaLabel="Pipelines"
+    columns={columns}
+    rows={pipelines}
+    rowKey={(p) => p.id}
+    onRowClick={(p) => setSelectedId(p.id)}
+    selectedRowKey={selectedId}
+  />
+</DetailDrawer>;
+```
+
+`DataTable`'s `onRowClick` makes rows clickable and keyboard-focusable (Enter or Space opens them), and `selectedRowKey` highlights the open one. The drawer overlays the content by default (`isInline` pushes it aside instead), moves focus to its heading when it opens (and back to the row when it closes), and closes with Escape or the close button. On small screens it takes the full width.
 
 ## Related
 
