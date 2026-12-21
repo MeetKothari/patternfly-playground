@@ -33,11 +33,12 @@ interface DetailDrawerProps {
 const PanelTitle: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => {
   useEffect(() => {
     const previous = document.activeElement;
-    document.getElementById(id)?.focus();
+    // preventScroll: the panel is still sliding in, and a scrolling focus would shift the page sideways.
+    document.getElementById(id)?.focus({ preventScroll: true });
     // Hand focus back (e.g. to the table row) when the panel closes.
     return () => {
       if (previous instanceof HTMLElement && previous.isConnected) {
-        previous.focus();
+        previous.focus({ preventScroll: true });
       }
     };
   }, [id]);

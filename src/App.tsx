@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Content, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
+import { Button, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
@@ -9,6 +9,7 @@ import {
   EmptyStateView,
   ErrorState,
   FilterToolbar,
+  KeyValueList,
   type FilterSelections,
   LoadingState,
   type NavLink,
@@ -27,13 +28,14 @@ interface Pipeline {
   owner: string;
   status: 'Active' | 'Paused' | 'Failed';
   runs: number;
+  schedule?: string;
 }
 
 const PIPELINES: Pipeline[] = [
-  { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active', runs: 412 },
+  { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active', runs: 412, schedule: 'Daily at 02:00' },
   { id: '2', name: 'backfill-2026', owner: 'data-team', status: 'Paused', runs: 37 },
   { id: '3', name: 'metrics-export', owner: 'platform-team', status: 'Failed', runs: 128 },
-  { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960 },
+  { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960, schedule: 'Hourly' },
 ];
 
 const FILTER_CATEGORIES = [
@@ -74,7 +76,7 @@ const LINKS: DemoPage[] = [
   {
     id: 'drawer',
     label: 'Detail drawer',
-    description: 'DetailDrawer: click a table row (or press Enter on it) to see its details in a side panel.',
+    description: 'DetailDrawer: click a table row (or press Enter on it) to see its fields in a KeyValueList.',
   },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
@@ -189,13 +191,16 @@ const Demo: React.FC = () => {
             onClose={() => setSelectedId(undefined)}
             details={
               selected && (
-                <Content>
-                  <p>Owner: {selected.owner}</p>
-                  <p>
-                    Status: <StatusLabel status={selected.status} isCompact />
-                  </p>
-                  <p>Runs: {selected.runs}</p>
-                </Content>
+                <KeyValueList
+                  ariaLabel="Pipeline details"
+                  isCompact
+                  items={[
+                    { label: 'Owner', value: selected.owner },
+                    { label: 'Status', value: <StatusLabel status={selected.status} isCompact /> },
+                    { label: 'Runs', value: selected.runs },
+                    { label: 'Schedule', value: selected.schedule },
+                  ]}
+                />
               )
             }
           >

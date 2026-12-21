@@ -21,3 +21,5 @@ export { ErrorState } from './ErrorState';
 export { FilterToolbar } from './FilterToolbar';
 export type { FilterCategory, FilterSelections } from './FilterToolbar';
 export { DetailDrawer } from './DetailDrawer';
+export { KeyValueList } from './KeyValueList';
+export type { KeyValueItem } from './KeyValueList';

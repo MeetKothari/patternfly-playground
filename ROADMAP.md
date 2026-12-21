@@ -23,7 +23,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] `ErrorState`: error empty state with a retry button
 - [x] `FilterToolbar`: search + select filter + clear-all chips
 - [x] `DetailDrawer`: side drawer that opens with row details
-- [ ] `KeyValueList`: description list for showing an item's fields
+- [x] `KeyValueList`: description list for showing an item's fields
 - [ ] `Wizard` example: three-step create flow
 - [ ] `TabsPage`: page layout with tabs synced to the URL hash
 - [ ] `PaginatedTable`: `DataTable` variant with pagination

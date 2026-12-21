@@ -42,6 +42,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `ErrorState`     | Error screen with a danger icon and a retry button               |
 | `FilterToolbar`  | Search box, checkbox select filters and removable filter chips   |
 | `DetailDrawer`   | Side panel with one item's details, beside a table or list       |
+| `KeyValueList`   | An item's fields as label/value pairs (a description list)       |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -161,6 +162,20 @@ const selected = pipelines.find((p) => p.id === selectedId);
 ```
 
 `DataTable`'s `onRowClick` makes rows clickable and keyboard-focusable (Enter or Space opens them), and `selectedRowKey` highlights the open one. The drawer overlays the content by default (`isInline` pushes it aside instead), moves focus to its heading when it opens (and back to the row when it closes), and closes with Escape or the close button. On small screens it takes the full width.
+
+```tsx
+<KeyValueList
+  ariaLabel="Pipeline details"
+  isCompact
+  items={[
+    { label: 'Owner', value: pipeline.owner },
+    { label: 'Status', value: <StatusLabel status={pipeline.status} isCompact /> },
+    { label: 'Schedule', value: pipeline.schedule }, // "Not set" when empty
+  ]}
+/>
+```
+
+`KeyValueList` renders a PatternFly `DescriptionList`, so it's a real `<dl>` with `<dt>`/`<dd>` pairs. `isHorizontal` puts labels beside values, `columns={2}` splits long lists into two columns from the md breakpoint up, and `emptyText` changes the "Not set" placeholder for null, undefined or empty values (a value of 0 still shows). The Detail drawer demo page uses it for the drawer body.
 
 ## Related
 
