@@ -23,3 +23,5 @@ export type { FilterCategory, FilterSelections } from './FilterToolbar';
 export { DetailDrawer } from './DetailDrawer';
 export { KeyValueList } from './KeyValueList';
 export type { KeyValueItem } from './KeyValueList';
+export { CreatePipelineWizard, describeSchedule } from './CreatePipelineWizard';
+export type { PipelineDraft, PipelineSchedule } from './CreatePipelineWizard';

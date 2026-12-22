@@ -26,23 +26,24 @@ Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) (`.oxlintrc.json`)
 
 All live in `src/components/` and are exported from `src/components/index.ts`.
 
-| Component        | What it does                                                     |
-| ---------------- | ---------------------------------------------------------------- |
-| `AppShell`       | Page layout: masthead, collapsible sidebar nav, content area     |
-| `StatCard`       | One big number with an optional up/down trend label              |
-| `DataTable`      | Generic table with search, sortable columns and an empty state   |
-| `EmptyStateView` | "Nothing here yet" screen with an optional action button         |
-| `ConfirmModal`   | "Are you sure?" dialog, with a `danger` variant for deletes      |
-| `SimpleForm`     | Form with required fields and inline validation                  |
-| `PageHeader`     | Page title with description, breadcrumb and action buttons       |
-| `StatusLabel`    | Status text as a colored label (success, warning, danger, info)  |
-| `ThemeToggle`    | Light/dark switch using PatternFly's dark theme class            |
-| `ToastProvider`  | Toast notifications in a top-right alert group, via `useToast()` |
-| `LoadingState`   | Spinner, or a skeleton table or card, while data loads           |
-| `ErrorState`     | Error screen with a danger icon and a retry button               |
-| `FilterToolbar`  | Search box, checkbox select filters and removable filter chips   |
-| `DetailDrawer`   | Side panel with one item's details, beside a table or list       |
-| `KeyValueList`   | An item's fields as label/value pairs (a description list)       |
+| Component              | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `AppShell`             | Page layout: masthead, collapsible sidebar nav, content area     |
+| `StatCard`             | One big number with an optional up/down trend label              |
+| `DataTable`            | Generic table with search, sortable columns and an empty state   |
+| `EmptyStateView`       | "Nothing here yet" screen with an optional action button         |
+| `ConfirmModal`         | "Are you sure?" dialog, with a `danger` variant for deletes      |
+| `SimpleForm`           | Form with required fields and inline validation                  |
+| `PageHeader`           | Page title with description, breadcrumb and action buttons       |
+| `StatusLabel`          | Status text as a colored label (success, warning, danger, info)  |
+| `ThemeToggle`          | Light/dark switch using PatternFly's dark theme class            |
+| `ToastProvider`        | Toast notifications in a top-right alert group, via `useToast()` |
+| `LoadingState`         | Spinner, or a skeleton table or card, while data loads           |
+| `ErrorState`           | Error screen with a danger icon and a retry button               |
+| `FilterToolbar`        | Search box, checkbox select filters and removable filter chips   |
+| `DetailDrawer`         | Side panel with one item's details, beside a table or list       |
+| `KeyValueList`         | An item's fields as label/value pairs (a description list)       |
+| `CreatePipelineWizard` | Three-step create flow: details, schedule, review                |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -176,6 +177,16 @@ const selected = pipelines.find((p) => p.id === selectedId);
 ```
 
 `KeyValueList` renders a PatternFly `DescriptionList`, so it's a real `<dl>` with `<dt>`/`<dd>` pairs. `isHorizontal` puts labels beside values, `columns={2}` splits long lists into two columns from the md breakpoint up, and `emptyText` changes the "Not set" placeholder for null, undefined or empty values (a value of 0 still shows). The Detail drawer demo page uses it for the drawer body.
+
+```tsx
+<CreatePipelineWizard
+  owners={['data-team', 'platform-team']}
+  onSubmit={(draft) => save(draft)} // { name, owner, schedule: 'manual' | 'hourly' | 'daily', dailyTime }
+  onCancel={close}
+/>
+```
+
+`CreatePipelineWizard` is PatternFly's `Wizard` with three steps: Details (required name, owner select), Schedule (radio group, plus a time field for "Daily") and Review (a `KeyValueList` of the choices, with a Create button). Next stays disabled until the current step is valid, and `isVisitRequired` stops the nav from jumping ahead to steps not yet reached. The draft lives in the wizard's own state; remount it (change its `key`) to start over, as the Wizard demo page does after Create or Cancel. `describeSchedule(draft)` turns the schedule into text like "Daily at 02:00". Use it as a template for other multi-step create flows.
 
 ## Related
 

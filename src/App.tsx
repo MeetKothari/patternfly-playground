@@ -4,7 +4,9 @@ import {
   AppShell,
   type Column,
   ConfirmModal,
+  CreatePipelineWizard,
   DataTable,
+  describeSchedule,
   DetailDrawer,
   EmptyStateView,
   ErrorState,
@@ -38,9 +40,11 @@ const PIPELINES: Pipeline[] = [
   { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960, schedule: 'Hourly' },
 ];
 
+const OWNERS = ['data-team', 'platform-team'];
+
 const FILTER_CATEGORIES = [
   { id: 'status', label: 'Status', options: ['Active', 'Paused', 'Failed'] },
-  { id: 'owner', label: 'Owner', options: ['data-team', 'platform-team'] },
+  { id: 'owner', label: 'Owner', options: OWNERS },
 ];
 
 /** True when the pipeline matches the search text and every category with something checked. */
@@ -78,6 +82,11 @@ const LINKS: DemoPage[] = [
     label: 'Detail drawer',
     description: 'DetailDrawer: click a table row (or press Enter on it) to see its fields in a KeyValueList.',
   },
+  {
+    id: 'wizard',
+    label: 'Wizard',
+    description: 'CreatePipelineWizard: a three-step create flow with per-step validation and a review step.',
+  },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
@@ -103,6 +112,8 @@ const Demo: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selections, setSelections] = useState<FilterSelections>({});
   const [selectedId, setSelectedId] = useState<string | undefined>();
+  // Bumped after each submit or cancel so the wizard remounts empty.
+  const [wizardKey, setWizardKey] = useState(0);
   const selected = PIPELINES.find((p) => p.id === selectedId);
   const filtered = PIPELINES.filter((p) => matchesFilters(p, search, selections));
   const { addToast } = useToast();
@@ -213,6 +224,18 @@ const Demo: React.FC = () => {
               selectedRowKey={selectedId}
             />
           </DetailDrawer>
+        )}
+
+        {page === 'wizard' && (
+          <CreatePipelineWizard
+            key={wizardKey}
+            owners={OWNERS}
+            onSubmit={(d) => {
+              notify(`Created ${d.name} (${describeSchedule(d)})`);
+              setWizardKey((k) => k + 1);
+            }}
+            onCancel={() => setWizardKey((k) => k + 1)}
+          />
         )}
 
         {page === 'form' && (
