@@ -44,6 +44,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `DetailDrawer`         | Side panel with one item's details, beside a table or list       |
 | `KeyValueList`         | An item's fields as label/value pairs (a description list)       |
 | `CreatePipelineWizard` | Three-step create flow: details, schedule, review                |
+| `TabsPage`             | Optional header plus tabs whose selection lives in the URL hash  |
 
 `src/App.tsx` is a demo with one page per component.
 
@@ -187,6 +188,19 @@ const selected = pipelines.find((p) => p.id === selectedId);
 ```
 
 `CreatePipelineWizard` is PatternFly's `Wizard` with three steps: Details (required name, owner select), Schedule (radio group, plus a time field for "Daily") and Review (a `KeyValueList` of the choices, with a Create button). Next stays disabled until the current step is valid, and `isVisitRequired` stops the nav from jumping ahead to steps not yet reached. The draft lives in the wizard's own state; remount it (change its `key`) to start over, as the Wizard demo page does after Create or Cancel. `describeSchedule(draft)` turns the schedule into text like "Daily at 02:00". Use it as a template for other multi-step create flows.
+
+```tsx
+<TabsPage
+  ariaLabel="Pipeline sections"
+  header={<PageHeader title="nightly-sync" />}
+  tabs={[
+    { id: 'overview', title: 'Overview', content: <Overview /> },
+    { id: 'runs', title: 'Runs', content: <RunsTable /> },
+  ]}
+/>
+```
+
+`TabsPage` keeps the selected tab in the URL hash (`#runs`), so a tab can be linked to, survives a reload and works with Back and Forward; an unknown hash falls back to the first tab. Panels mount the first time they're opened (`mountOnEnter`). Pass `syncWithHash={false}` when something else owns the hash. The `useHashTab(ids)` hook behind it is exported too, for tabs-like UI that isn't PatternFly `Tabs`.
 
 ## Related
 

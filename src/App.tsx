@@ -19,6 +19,8 @@ import {
   SimpleForm,
   StatCard,
   StatusLabel,
+  TabsPage,
+  type TabsPageTab,
   ThemeToggle,
   ToastProvider,
   useToast,
@@ -33,8 +35,18 @@ interface Pipeline {
   schedule?: string;
 }
 
+/** Also the pipeline shown on the Tabs demo page. */
+const NIGHTLY_SYNC: Pipeline = {
+  id: '1',
+  name: 'nightly-sync',
+  owner: 'data-team',
+  status: 'Active',
+  runs: 412,
+  schedule: 'Daily at 02:00',
+};
+
 const PIPELINES: Pipeline[] = [
-  { id: '1', name: 'nightly-sync', owner: 'data-team', status: 'Active', runs: 412, schedule: 'Daily at 02:00' },
+  NIGHTLY_SYNC,
   { id: '2', name: 'backfill-2026', owner: 'data-team', status: 'Paused', runs: 37 },
   { id: '3', name: 'metrics-export', owner: 'platform-team', status: 'Failed', runs: 128 },
   { id: '4', name: 'schema-check', owner: 'data-team', status: 'Active', runs: 960, schedule: 'Hourly' },
@@ -65,6 +77,40 @@ const COLUMNS: Column<Pipeline>[] = [
   { key: 'runs', label: 'Runs', sortable: true },
 ];
 
+const PIPELINE_TABS: TabsPageTab[] = [
+  {
+    id: 'overview',
+    title: 'Overview',
+    content: (
+      <KeyValueList
+        ariaLabel="Pipeline overview"
+        isHorizontal
+        items={[
+          { label: 'Name', value: NIGHTLY_SYNC.name },
+          { label: 'Owner', value: NIGHTLY_SYNC.owner },
+          { label: 'Status', value: <StatusLabel status={NIGHTLY_SYNC.status} isCompact /> },
+          { label: 'Schedule', value: NIGHTLY_SYNC.schedule },
+        ]}
+      />
+    ),
+  },
+  {
+    id: 'runs',
+    title: 'Runs',
+    content: (
+      <Gallery hasGutter minWidths={{ default: '220px' }}>
+        <StatCard title="Total runs" value={NIGHTLY_SYNC.runs} footer="Since created" />
+        <StatCard title="Failed runs" value={2} changePct={-50} footer="vs. last week" />
+      </Gallery>
+    ),
+  },
+  {
+    id: 'settings',
+    title: 'Settings',
+    content: <EmptyStateView title="No settings yet" message="This tab is a placeholder to show a third panel." />,
+  },
+];
+
 interface DemoPage extends NavLink {
   description: string;
 }
@@ -86,6 +132,11 @@ const LINKS: DemoPage[] = [
     id: 'wizard',
     label: 'Wizard',
     description: 'CreatePipelineWizard: a three-step create flow with per-step validation and a review step.',
+  },
+  {
+    id: 'tabs',
+    label: 'Tabs',
+    description: 'TabsPage: tabs kept in the URL hash, so each one can be linked to and Back works.',
   },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
@@ -237,6 +288,8 @@ const Demo: React.FC = () => {
             onCancel={() => setWizardKey((k) => k + 1)}
           />
         )}
+
+        {page === 'tabs' && <TabsPage ariaLabel="Pipeline sections" tabs={PIPELINE_TABS} />}
 
         {page === 'form' && (
           <SimpleForm

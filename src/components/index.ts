@@ -25,3 +25,5 @@ export { KeyValueList } from './KeyValueList';
 export type { KeyValueItem } from './KeyValueList';
 export { CreatePipelineWizard, describeSchedule } from './CreatePipelineWizard';
 export type { PipelineDraft, PipelineSchedule } from './CreatePipelineWizard';
+export { TabsPage, useHashTab } from './TabsPage';
+export type { TabsPageTab } from './TabsPage';

@@ -25,7 +25,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] `DetailDrawer`: side drawer that opens with row details
 - [x] `KeyValueList`: description list for showing an item's fields
 - [x] `Wizard` example: three-step create flow
-- [ ] `TabsPage`: page layout with tabs synced to the URL hash
+- [x] `TabsPage`: page layout with tabs synced to the URL hash
 - [ ] `PaginatedTable`: `DataTable` variant with pagination
 
 ## Upgrades to existing components
