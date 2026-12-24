@@ -16,6 +16,7 @@ import {
   LoadingState,
   type NavLink,
   PageHeader,
+  PaginatedTable,
   SimpleForm,
   StatCard,
   StatusLabel,
@@ -53,6 +54,17 @@ const PIPELINES: Pipeline[] = [
 ];
 
 const OWNERS = ['data-team', 'platform-team'];
+
+const STATUSES: Pipeline['status'][] = ['Active', 'Active', 'Paused', 'Active', 'Failed'];
+
+/** 37 generated pipelines, enough to fill several pages on the Paginated table demo. */
+const MANY_PIPELINES: Pipeline[] = Array.from({ length: 37 }, (_, i) => ({
+  id: `gen-${i + 1}`,
+  name: `pipeline-${String(i + 1).padStart(2, '0')}`,
+  owner: OWNERS[i % OWNERS.length] ?? 'data-team',
+  status: STATUSES[i % STATUSES.length] ?? 'Active',
+  runs: (i * 47) % 500,
+}));
 
 const FILTER_CATEGORIES = [
   { id: 'status', label: 'Status', options: ['Active', 'Paused', 'Failed'] },
@@ -118,6 +130,11 @@ interface DemoPage extends NavLink {
 const LINKS: DemoPage[] = [
   { id: 'dashboard', label: 'Dashboard', description: 'StatCard tiles in a responsive gallery.' },
   { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
+  {
+    id: 'paginated',
+    label: 'Paginated table',
+    description: 'PaginatedTable: DataTable with paging and a per-page menu, here over 37 generated pipelines.',
+  },
   {
     id: 'filters',
     label: 'Filters',
@@ -216,6 +233,16 @@ const Demo: React.FC = () => {
                 Delete all
               </Button>
             }
+          />
+        )}
+
+        {page === 'paginated' && (
+          <PaginatedTable
+            ariaLabel="All pipelines"
+            columns={COLUMNS}
+            rows={MANY_PIPELINES}
+            rowKey={(p) => p.id}
+            searchKey="name"
           />
         )}
 

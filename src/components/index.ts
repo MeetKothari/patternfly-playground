@@ -4,6 +4,8 @@ export { StatCard } from './StatCard';
 export { EmptyStateView } from './EmptyStateView';
 export { DataTable } from './DataTable';
 export type { Column } from './DataTable';
+export { PaginatedTable } from './PaginatedTable';
+export type { PaginatedTableProps } from './PaginatedTable';
 export { ConfirmModal } from './ConfirmModal';
 export { SimpleForm } from './SimpleForm';
 export type { SimpleFormValues } from './SimpleForm';
