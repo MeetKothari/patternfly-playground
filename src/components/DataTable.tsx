@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { SearchInput, Toolbar, ToolbarContent, ToolbarItem } from '@patternfly/react-core';
+import React, { useId, useMemo, useState } from 'react';
+import { Pagination, SearchInput, Toolbar, ToolbarContent, ToolbarItem } from '@patternfly/react-core';
 import { Table, Tbody, Td, Th, Thead, Tr, type ThProps } from '@patternfly/react-table';
 import SearchIcon from '@patternfly/react-icons/dist/esm/icons/search-icon';
 import { EmptyStateView } from './EmptyStateView';
@@ -25,9 +25,15 @@ interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   /** Key of the row to highlight as selected, e.g. the one shown in a detail drawer. */
   selectedRowKey?: string;
+  /** Rows per page. Set it to paginate (controls above and below the table); omit to show every row. */
+  perPage?: number;
+  /** Choices in the per-page menu; defaults to 5, 10, 20 and 50. */
+  perPageOptions?: number[];
 }
 
-/** Generic table with search, column sorting and an empty state. */
+const DEFAULT_PER_PAGE_OPTIONS = [5, 10, 20, 50];
+
+/** Generic table with search, column sorting, optional pagination and an empty state. */
 export function DataTable<T>({
   ariaLabel,
   columns,
@@ -37,8 +43,14 @@ export function DataTable<T>({
   toolbarItems,
   onRowClick,
   selectedRowKey,
+  perPage: initialPerPage,
+  perPageOptions = DEFAULT_PER_PAGE_OPTIONS,
 }: DataTableProps<T>) {
+  const paginationId = useId();
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(initialPerPage ?? 0);
+  const isPaginated = initialPerPage !== undefined;
   const [sortIndex, setSortIndex] = useState<number | undefined>();
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
@@ -59,18 +71,47 @@ export function DataTable<T>({
     return result;
   }, [rows, query, searchKey, sortIndex, sortDir, columns]);
 
+  // Clamp so a shrinking result set (search, fewer rows) never strands the user past the last page.
+  const lastPage = isPaginated ? Math.max(1, Math.ceil(visible.length / perPage)) : 1;
+  const currentPage = Math.min(page, lastPage);
+  const pageRows = isPaginated ? visible.slice((currentPage - 1) * perPage, currentPage * perPage) : visible;
+
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    setPage(1);
+  };
+
+  const pagination = (variant: 'top' | 'bottom') => (
+    <Pagination
+      widgetId={`${paginationId}-pagination`}
+      variant={variant}
+      isCompact={variant === 'top'}
+      itemCount={visible.length}
+      page={currentPage}
+      perPage={perPage}
+      perPageOptions={perPageOptions.map((n) => ({ title: String(n), value: n }))}
+      onSetPage={(_event, newPage) => setPage(newPage)}
+      onPerPageSelect={(_event, newPerPage, newPage) => {
+        setPerPage(newPerPage);
+        setPage(newPage);
+      }}
+      titles={{ paginationAriaLabel: `${ariaLabel} pagination (${variant})` }}
+    />
+  );
+
   const sortParams = (index: number): ThProps['sort'] => ({
     sortBy: { index: sortIndex, direction: sortDir },
     onSort: (_event, i, direction) => {
       setSortIndex(i);
       setSortDir(direction);
+      setPage(1);
     },
     columnIndex: index,
   });
 
   return (
     <>
-      {(searchKey || toolbarItems) && (
+      {(searchKey || toolbarItems || isPaginated) && (
         <Toolbar>
           <ToolbarContent>
             {searchKey && (
@@ -79,12 +120,17 @@ export function DataTable<T>({
                   aria-label="Search"
                   placeholder="Search"
                   value={query}
-                  onChange={(_event, value) => setQuery(value)}
-                  onClear={() => setQuery('')}
+                  onChange={(_event, value) => changeQuery(value)}
+                  onClear={() => changeQuery('')}
                 />
               </ToolbarItem>
             )}
             {toolbarItems}
+            {isPaginated && visible.length > 0 && (
+              <ToolbarItem variant="pagination" align={{ default: 'alignEnd' }}>
+                {pagination('top')}
+              </ToolbarItem>
+            )}
           </ToolbarContent>
         </Toolbar>
       )}
@@ -95,36 +141,39 @@ export function DataTable<T>({
           message={query ? `Nothing matches "${query}".` : 'There is nothing to show yet.'}
           icon={SearchIcon}
           actionLabel={query ? 'Clear search' : undefined}
-          onAction={query ? () => setQuery('') : undefined}
+          onAction={query ? () => changeQuery('') : undefined}
         />
       ) : (
-        <Table aria-label={ariaLabel} variant="compact">
-          <Thead>
-            <Tr>
-              {columns.map((col, i) => (
-                <Th key={col.key} sort={col.sortable ? sortParams(i) : undefined}>
-                  {col.label}
-                </Th>
-              ))}
-            </Tr>
-          </Thead>
-          <Tbody>
-            {visible.map((row) => (
-              <Tr
-                key={rowKey(row)}
-                isClickable={!!onRowClick}
-                onRowClick={onRowClick ? () => onRowClick(row) : undefined}
-                isRowSelected={selectedRowKey !== undefined && rowKey(row) === selectedRowKey}
-              >
-                {columns.map((col) => (
-                  <Td key={col.key} dataLabel={col.label}>
-                    {col.render ? col.render(row) : String(row[col.key])}
-                  </Td>
+        <>
+          <Table aria-label={ariaLabel} variant="compact">
+            <Thead>
+              <Tr>
+                {columns.map((col, i) => (
+                  <Th key={col.key} sort={col.sortable ? sortParams(i) : undefined}>
+                    {col.label}
+                  </Th>
                 ))}
               </Tr>
-            ))}
-          </Tbody>
-        </Table>
+            </Thead>
+            <Tbody>
+              {pageRows.map((row) => (
+                <Tr
+                  key={rowKey(row)}
+                  isClickable={!!onRowClick}
+                  onRowClick={onRowClick ? () => onRowClick(row) : undefined}
+                  isRowSelected={selectedRowKey !== undefined && rowKey(row) === selectedRowKey}
+                >
+                  {columns.map((col) => (
+                    <Td key={col.key} dataLabel={col.label}>
+                      {col.render ? col.render(row) : String(row[col.key])}
+                    </Td>
+                  ))}
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+          {isPaginated && pagination('bottom')}
+        </>
       )}
     </>
   );

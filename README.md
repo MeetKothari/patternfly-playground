@@ -30,7 +30,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | ---------------------- | ---------------------------------------------------------------- |
 | `AppShell`             | Page layout: masthead, collapsible sidebar nav, content area     |
 | `StatCard`             | One big number with an optional up/down trend label              |
-| `DataTable`            | Generic table with search, sortable columns and an empty state   |
+| `DataTable`            | Generic table with search, sorting, pagination and empty state   |
 | `EmptyStateView`       | "Nothing here yet" screen with an optional action button         |
 | `ConfirmModal`         | "Are you sure?" dialog, with a `danger` variant for deletes      |
 | `SimpleForm`           | Form with required fields and inline validation                  |
@@ -68,6 +68,8 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
   searchKey="name"
 />
 ```
+
+Pass `perPage={10}` to paginate: a compact pager sits in the toolbar and a full one under the table, with a per-page menu (`perPageOptions`, default 5/10/20/50). Searching or re-sorting goes back to page 1.
 
 ```tsx
 <PageHeader

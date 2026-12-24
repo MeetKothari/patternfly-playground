@@ -30,6 +30,8 @@ const firstColumn = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
 
+const bottomNav = () => screen.getByRole('navigation', { name: 'Pipelines pagination (bottom)' });
+
 describe('DataTable', () => {
   it('renders a header and one row per item', () => {
     renderTable();
@@ -101,5 +103,51 @@ describe('DataTable', () => {
 
     expect(second).toHaveClass('pf-m-selected');
     expect(first).not.toHaveClass('pf-m-selected');
+  });
+
+  describe('pagination', () => {
+    const MANY: Row[] = Array.from({ length: 12 }, (_, i) => ({
+      id: String(i + 1),
+      name: `pipeline-${String(i + 1).padStart(2, '0')}`,
+      runs: i,
+    }));
+
+    const renderPaged = () =>
+      render(
+        <DataTable
+          ariaLabel="Pipelines"
+          columns={COLUMNS}
+          rows={MANY}
+          rowKey={(r) => r.id}
+          searchKey="name"
+          perPage={5}
+        />,
+      );
+
+    it('shows one page of rows and moves between pages', async () => {
+      renderPaged();
+      expect(firstColumn()).toEqual(['pipeline-01', 'pipeline-02', 'pipeline-03', 'pipeline-04', 'pipeline-05']);
+
+      await userEvent.click(within(bottomNav()).getByRole('button', { name: 'Go to next page' }));
+      expect(firstColumn()?.[0]).toBe('pipeline-06');
+
+      await userEvent.click(within(bottomNav()).getByRole('button', { name: 'Go to last page' }));
+      expect(firstColumn()).toEqual(['pipeline-11', 'pipeline-12']);
+    });
+
+    it('goes back to the first page when the search changes', async () => {
+      renderPaged();
+      await userEvent.click(within(bottomNav()).getByRole('button', { name: 'Go to next page' }));
+
+      await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'pipeline-1');
+
+      expect(firstColumn()).toEqual(['pipeline-10', 'pipeline-11', 'pipeline-12']);
+    });
+
+    it('shows every row and no pagination without perPage', () => {
+      renderTable();
+
+      expect(screen.queryByRole('navigation', { name: /pagination/ })).not.toBeInTheDocument();
+    });
   });
 });
