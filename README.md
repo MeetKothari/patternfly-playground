@@ -30,7 +30,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | ---------------------- | ---------------------------------------------------------------- |
 | `AppShell`             | Page layout: masthead, collapsible sidebar nav, content area     |
 | `StatCard`             | One big number with an optional up/down trend label              |
-| `DataTable`            | Generic table with search, sorting, pagination and empty state   |
+| `DataTable`            | Table with search, sorting, pagination, selection, empty state   |
 | `PaginatedTable`       | `DataTable` that always paginates (10 rows per page by default)  |
 | `EmptyStateView`       | "Nothing here yet" screen with an optional action button         |
 | `ConfirmModal`         | "Are you sure?" dialog, with a `danger` variant for deletes      |
@@ -71,6 +71,31 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
 ```
 
 Pass `perPage={10}` to paginate: a compact pager sits in the toolbar and a full one under the table, with a per-page menu (`perPageOptions`, default 5/10/20/50). Searching or re-sorting goes back to page 1.
+
+Pass `isSelectable` to add row checkboxes. The header checkbox selects (or clears) every row matching the search, across pages. While rows are selected the toolbar shows an "N selected" count and whatever `renderBulkActions` returns; it gets the selected rows and a function that clears the selection. Ticking a checkbox doesn't trigger `onRowClick`.
+
+```tsx
+<DataTable
+  ariaLabel="Pipelines"
+  columns={columns}
+  rows={pipelines}
+  rowKey={(p) => p.id}
+  isSelectable
+  renderBulkActions={(selected, clearSelection) => (
+    <ToolbarItem>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          pause(selected);
+          clearSelection();
+        }}
+      >
+        Pause selected
+      </Button>
+    </ToolbarItem>
+  )}
+/>
+```
 
 ```tsx
 <PaginatedTable ariaLabel="All pipelines" columns={columns} rows={pipelines} rowKey={(p) => p.id} searchKey="name" />

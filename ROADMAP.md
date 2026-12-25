@@ -30,7 +30,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 
 ## Upgrades to existing components
 
-- [ ] `DataTable`: row selection with bulk actions
+- [x] `DataTable`: row selection with bulk actions
 - [x] `DataTable`: pagination
 - [ ] `StatCard`: optional sparkline
 - [ ] `AppShell`: user dropdown in the masthead

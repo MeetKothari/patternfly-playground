@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Flex, Gallery, PageSection, Stack, Title } from '@patternfly/react-core';
+import { Button, Flex, Gallery, PageSection, Stack, Title, ToolbarItem } from '@patternfly/react-core';
 import {
   AppShell,
   type Column,
@@ -129,7 +129,11 @@ interface DemoPage extends NavLink {
 
 const LINKS: DemoPage[] = [
   { id: 'dashboard', label: 'Dashboard', description: 'StatCard tiles in a responsive gallery.' },
-  { id: 'table', label: 'Data table', description: 'DataTable with search, sorting and an empty state.' },
+  {
+    id: 'table',
+    label: 'Data table',
+    description: 'DataTable with search, sorting, row selection with bulk actions and an empty state.',
+  },
   {
     id: 'paginated',
     label: 'Paginated table',
@@ -229,10 +233,26 @@ const Demo: React.FC = () => {
             rowKey={(p) => p.id}
             searchKey="name"
             toolbarItems={
-              <Button variant="danger" onClick={() => setModalOpen(true)}>
-                Delete all
-              </Button>
+              <ToolbarItem>
+                <Button variant="danger" onClick={() => setModalOpen(true)}>
+                  Delete all
+                </Button>
+              </ToolbarItem>
             }
+            isSelectable
+            renderBulkActions={(selectedRows, clearSelection) => (
+              <ToolbarItem>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    notify(`Pretend-paused ${selectedRows.map((p) => p.name).join(', ')}`);
+                    clearSelection();
+                  }}
+                >
+                  Pause selected
+                </Button>
+              </ToolbarItem>
+            )}
           />
         )}
 

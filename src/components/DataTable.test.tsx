@@ -32,6 +32,30 @@ const firstColumn = () =>
 
 const bottomNav = () => screen.getByRole('navigation', { name: 'Pipelines pagination (bottom)' });
 
+const renderSelectable = (onDelete = vi.fn<(rows: Row[]) => void>(), onRowClick?: (row: Row) => void) =>
+  render(
+    <DataTable
+      ariaLabel="Pipelines"
+      columns={COLUMNS}
+      rows={ROWS}
+      rowKey={(r) => r.id}
+      searchKey="name"
+      onRowClick={onRowClick}
+      isSelectable
+      renderBulkActions={(selected, clear) => (
+        <button
+          type="button"
+          onClick={() => {
+            onDelete(selected);
+            clear();
+          }}
+        >
+          Delete selected
+        </button>
+      )}
+    />,
+  );
+
 describe('DataTable', () => {
   it('renders a header and one row per item', () => {
     renderTable();
@@ -148,6 +172,47 @@ describe('DataTable', () => {
       renderTable();
 
       expect(screen.queryByRole('navigation', { name: /pagination/ })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('row selection', () => {
+    it('selects single rows and shows the count with bulk actions', async () => {
+      const onDelete = vi.fn<(rows: Row[]) => void>();
+      renderSelectable(onDelete);
+      expect(screen.queryByRole('button', { name: 'Delete selected' })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 0' }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 2' }));
+
+      expect(screen.getByText('2 selected')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Select all rows' })).toHaveProperty('indeterminate', true);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+      expect(onDelete).toHaveBeenCalledWith([ROWS[0], ROWS[2]]);
+      expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    });
+
+    it('selects and clears every row matching the search from the header checkbox', async () => {
+      renderSelectable();
+      await userEvent.type(screen.getByRole('textbox', { name: 'Search' }), 'h');
+      const selectAll = screen.getByRole('checkbox', { name: 'Select all rows' });
+
+      await userEvent.click(selectAll);
+      expect(screen.getByText('2 selected')).toBeInTheDocument();
+      expect(selectAll).toBeChecked();
+
+      await userEvent.click(selectAll);
+      expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    });
+
+    it("doesn't open the row when its checkbox is ticked", async () => {
+      const onRowClick = vi.fn<(row: Row) => void>();
+      renderSelectable(undefined, onRowClick);
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+
+      expect(onRowClick).not.toHaveBeenCalled();
+      expect(screen.getByText('1 selected')).toBeInTheDocument();
     });
   });
 });
