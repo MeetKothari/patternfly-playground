@@ -128,7 +128,11 @@ interface DemoPage extends NavLink {
 }
 
 const LINKS: DemoPage[] = [
-  { id: 'dashboard', label: 'Dashboard', description: 'StatCard tiles in a responsive gallery.' },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    description: 'StatCard tiles, some with sparklines, in a responsive gallery.',
+  },
   {
     id: 'table',
     label: 'Data table',
@@ -220,8 +224,22 @@ const Demo: React.FC = () => {
         {page === 'dashboard' && (
           <Gallery hasGutter minWidths={{ default: '220px' }}>
             <StatCard title="Pipelines" value={PIPELINES.length} footer="Total configured" />
-            <StatCard title="Runs this week" value="1,537" changePct={12} footer="vs. last week" />
-            <StatCard title="Failures" value={3} changePct={-40} footer="vs. last week" />
+            <StatCard
+              title="Runs this week"
+              value="1,537"
+              changePct={12}
+              footer="vs. last week"
+              sparkline={[180, 205, 190, 230, 214, 248, 270]}
+              sparklineLabel="Daily runs over the last 7 days, trending up"
+            />
+            <StatCard
+              title="Failures"
+              value={3}
+              changePct={-40}
+              footer="vs. last week"
+              sparkline={[2, 1, 1, 0, 0, 1, 0]}
+              sparklineLabel="Daily failures over the last 7 days, trending down"
+            />
           </Gallery>
         )}
 

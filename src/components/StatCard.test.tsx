@@ -41,4 +41,23 @@ describe('StatCard', () => {
     rerender(<StatCard title="Runs" value={1} footer="vs. last week" />);
     expect(screen.getByText('vs. last week')).toBeInTheDocument();
   });
+
+  it('draws a sparkline with an accessible label', () => {
+    render(<StatCard title="Runs" value={10} sparkline={[1, 4, 2, 8]} />);
+
+    const chart = screen.getByRole('img', { name: 'Runs trend' });
+    expect(chart.querySelector('polyline')?.getAttribute('points')?.split(' ')).toHaveLength(4);
+  });
+
+  it('uses a custom sparkline label when given', () => {
+    render(<StatCard title="Runs" value={10} sparkline={[3, 3]} sparklineLabel="Runs over the last 7 days" />);
+
+    expect(screen.getByRole('img', { name: 'Runs over the last 7 days' })).toBeInTheDocument();
+  });
+
+  it('skips the sparkline with fewer than two points', () => {
+    render(<StatCard title="Runs" value={10} sparkline={[5]} />);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
 });

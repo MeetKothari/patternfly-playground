@@ -29,7 +29,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | Component              | What it does                                                     |
 | ---------------------- | ---------------------------------------------------------------- |
 | `AppShell`             | Page layout: masthead, collapsible sidebar nav, content area     |
-| `StatCard`             | One big number with an optional up/down trend label              |
+| `StatCard`             | One big number with an optional trend label and sparkline        |
 | `DataTable`            | Table with search, sorting, pagination, selection, empty state   |
 | `PaginatedTable`       | `DataTable` that always paginates (10 rows per page by default)  |
 | `EmptyStateView`       | "Nothing here yet" screen with an optional action button         |
@@ -55,6 +55,14 @@ Tests sit next to the code as `*.test.tsx` and run in jsdom. `src/test/setup.ts`
 
 ```tsx
 <StatCard title="Runs this week" value="1,537" changePct={12} footer="vs. last week" />
+
+// Optional sparkline: recent values, oldest first (needs two or more points)
+<StatCard
+  title="Runs this week"
+  value="1,537"
+  sparkline={[180, 205, 190, 230, 214, 248, 270]}
+  sparklineLabel="Daily runs over the last 7 days"
+/>
 ```
 
 ```tsx

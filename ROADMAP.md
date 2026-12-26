@@ -32,7 +32,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 
 - [x] `DataTable`: row selection with bulk actions
 - [x] `DataTable`: pagination
-- [ ] `StatCard`: optional sparkline
+- [x] `StatCard`: optional sparkline
 - [ ] `AppShell`: user dropdown in the masthead
 - [ ] `SimpleForm`: generalize into a field-config driven form
 
