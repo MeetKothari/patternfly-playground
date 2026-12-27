@@ -13,15 +13,20 @@ import {
   PageSidebar,
   PageSidebarBody,
   Title,
+  Toolbar,
+  ToolbarContent,
+  ToolbarGroup,
+  ToolbarItem,
 } from '@patternfly/react-core';
 import BarsIcon from '@patternfly/react-icons/dist/esm/icons/bars-icon';
+import { UserMenu, type UserMenuProps } from './UserMenu';
 
 export interface NavLink {
   id: string;
   label: string;
 }
 
-interface AppShellProps {
+export interface AppShellProps {
   /** Text shown in the masthead. */
   appName: string;
   /** Sidebar links, in order. */
@@ -29,16 +34,26 @@ interface AppShellProps {
   /** Id of the link that is currently selected. */
   activeId: string;
   onNavigate: (id: string) => void;
-  /** Anything to show on the right of the masthead (user menu, buttons). */
+  /** Anything to show on the right of the masthead (theme toggle, buttons). */
   headerTools?: React.ReactNode;
+  /** Adds a user dropdown at the far right of the masthead. */
+  user?: UserMenuProps;
   children: React.ReactNode;
 }
 
 /**
- * Page shell: masthead with a sidebar toggle, plus a collapsible nav.
- * Wrap every page of the app in this.
+ * Page shell: masthead with a sidebar toggle, optional header tools and user
+ * dropdown, plus a collapsible nav. Wrap every page of the app in this.
  */
-export const AppShell: React.FC<AppShellProps> = ({ appName, links, activeId, onNavigate, headerTools, children }) => {
+export const AppShell: React.FC<AppShellProps> = ({
+  appName,
+  links,
+  activeId,
+  onNavigate,
+  headerTools,
+  user,
+  children,
+}) => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
   const masthead = (
@@ -59,7 +74,22 @@ export const AppShell: React.FC<AppShellProps> = ({ appName, links, activeId, on
           </Title>
         </MastheadBrand>
       </MastheadMain>
-      {headerTools && <MastheadContent>{headerTools}</MastheadContent>}
+      {(headerTools || user) && (
+        <MastheadContent>
+          <Toolbar isFullHeight isStatic>
+            <ToolbarContent>
+              <ToolbarGroup align={{ default: 'alignEnd' }} alignItems="center">
+                {headerTools && <ToolbarItem>{headerTools}</ToolbarItem>}
+                {user && (
+                  <ToolbarItem>
+                    <UserMenu {...user} />
+                  </ToolbarItem>
+                )}
+              </ToolbarGroup>
+            </ToolbarContent>
+          </Toolbar>
+        </MastheadContent>
+      )}
     </Masthead>
   );
 

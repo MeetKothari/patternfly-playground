@@ -1,5 +1,7 @@
 export { AppShell } from './AppShell';
-export type { NavLink } from './AppShell';
+export type { AppShellProps, NavLink } from './AppShell';
+export { UserMenu } from './UserMenu';
+export type { UserMenuItem, UserMenuProps } from './UserMenu';
 export { StatCard } from './StatCard';
 export { EmptyStateView } from './EmptyStateView';
 export { DataTable } from './DataTable';

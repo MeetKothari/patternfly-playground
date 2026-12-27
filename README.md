@@ -29,6 +29,7 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | Component              | What it does                                                     |
 | ---------------------- | ---------------------------------------------------------------- |
 | `AppShell`             | Page layout: masthead, collapsible sidebar nav, content area     |
+| `UserMenu`             | Masthead user dropdown (also via `AppShell`'s `user` prop)       |
 | `StatCard`             | One big number with an optional trend label and sparkline        |
 | `DataTable`            | Table with search, sorting, pagination, selection, empty state   |
 | `PaginatedTable`       | `DataTable` that always paginates (10 rows per page by default)  |
@@ -129,6 +130,25 @@ Unknown statuses fall back to a neutral grey label. See `DEFAULT_STATUS_MAP` for
 
 ```tsx
 <AppShell appName="My app" links={links} activeId={page} onNavigate={setPage} headerTools={<ThemeToggle />}>
+```
+
+Pass `user` to put a user dropdown at the far right of the masthead (or render `<UserMenu>` yourself):
+
+```tsx
+<AppShell
+  appName="My app"
+  links={links}
+  activeId={page}
+  onNavigate={setPage}
+  user={{
+    userName: 'Alex Doe',
+    items: [
+      { id: 'profile', label: 'My profile' },
+      { id: 'logout', label: 'Log out', isDanger: true, hasDividerBefore: true },
+    ],
+    onSelect: (id) => (id === 'logout' ? signOut() : setPage(id)),
+  }}
+>
 ```
 
 `ThemeToggle` adds or removes `pf-v6-theme-dark` on `<html>`, so every PatternFly component and token follows. The choice is saved in localStorage; with nothing saved it follows the OS `prefers-color-scheme`. Use the `useTheme()` hook if you need the current theme elsewhere. See [ADR 0005](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0005-dark-theme-via-patternfly-class.md).

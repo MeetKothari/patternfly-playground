@@ -24,6 +24,7 @@ import {
   type TabsPageTab,
   ThemeToggle,
   ToastProvider,
+  type UserMenuItem,
   useToast,
 } from './components';
 
@@ -127,6 +128,12 @@ interface DemoPage extends NavLink {
   description: string;
 }
 
+const USER_MENU_ITEMS: UserMenuItem[] = [
+  { id: 'profile', label: 'My profile' },
+  { id: 'settings', label: 'Account settings' },
+  { id: 'logout', label: 'Log out', isDanger: true, hasDividerBefore: true },
+];
+
 const LINKS: DemoPage[] = [
   {
     id: 'dashboard',
@@ -211,6 +218,11 @@ const Demo: React.FC = () => {
       activeId={page}
       onNavigate={setPage}
       headerTools={<ThemeToggle />}
+      user={{
+        userName: 'Alex Doe',
+        items: USER_MENU_ITEMS,
+        onSelect: (id) => notify(`${USER_MENU_ITEMS.find((i) => i.id === id)?.label} clicked`),
+      }}
     >
       <PageSection>
         <PageHeader
