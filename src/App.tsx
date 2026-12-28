@@ -10,6 +10,8 @@ import {
   DetailDrawer,
   EmptyStateView,
   ErrorState,
+  type FieldConfig,
+  FieldForm,
   FilterToolbar,
   KeyValueList,
   type FilterSelections,
@@ -55,6 +57,22 @@ const PIPELINES: Pipeline[] = [
 ];
 
 const OWNERS = ['data-team', 'platform-team'];
+
+type AccessRequestField = 'pipeline' | 'contact' | 'access' | 'reason';
+
+const ACCESS_REQUEST_FIELDS: FieldConfig<AccessRequestField>[] = [
+  { name: 'pipeline', label: 'Pipeline', type: 'select', options: PIPELINES.map((p) => p.name) },
+  { name: 'contact', label: 'Contact email', type: 'email', isRequired: true, placeholder: 'user@example.com' },
+  { name: 'access', label: 'Access level', type: 'select', options: ['Read', 'Write', 'Admin'] },
+  {
+    name: 'reason',
+    label: 'Reason',
+    type: 'textarea',
+    helperText: 'Required for Admin access.',
+    validate: (value, values) =>
+      values.access === 'Admin' && value.trim() === '' ? 'Give a reason for Admin access.' : undefined,
+  },
+];
 
 const STATUSES: Pipeline['status'][] = ['Active', 'Active', 'Paused', 'Active', 'Failed'];
 
@@ -171,6 +189,11 @@ const LINKS: DemoPage[] = [
     description: 'TabsPage: tabs kept in the URL hash, so each one can be linked to and Back works.',
   },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
+  {
+    id: 'field-form',
+    label: 'Field form',
+    description: 'FieldForm built from a field config, with a custom validator that reads another field.',
+  },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
   {
@@ -372,6 +395,16 @@ const Demo: React.FC = () => {
           <SimpleForm
             roles={['Viewer', 'Editor', 'Admin']}
             onSubmit={(v) => notify(`Saved ${v.name} as ${v.role}`)}
+            onCancel={() => setPage('dashboard')}
+          />
+        )}
+
+        {page === 'field-form' && (
+          <FieldForm
+            fields={ACCESS_REQUEST_FIELDS}
+            idPrefix="access-request"
+            submitLabel="Request access"
+            onSubmit={(v) => notify(`Requested ${v.access} access to ${v.pipeline}`)}
             onCancel={() => setPage('dashboard')}
           />
         )}

@@ -35,7 +35,8 @@ All live in `src/components/` and are exported from `src/components/index.ts`.
 | `PaginatedTable`       | `DataTable` that always paginates (10 rows per page by default)  |
 | `EmptyStateView`       | "Nothing here yet" screen with an optional action button         |
 | `ConfirmModal`         | "Are you sure?" dialog, with a `danger` variant for deletes      |
-| `SimpleForm`           | Form with required fields and inline validation                  |
+| `FieldForm`            | Form built from a field config, with required and custom checks  |
+| `SimpleForm`           | Name, email and role form (a fixed `FieldForm`)                  |
 | `PageHeader`           | Page title with description, breadcrumb and action buttons       |
 | `StatusLabel`          | Status text as a colored label (success, warning, danger, info)  |
 | `ThemeToggle`          | Light/dark switch using PatternFly's dark theme class            |
@@ -263,6 +264,24 @@ const selected = pipelines.find((p) => p.id === selectedId);
 ```
 
 `TabsPage` keeps the selected tab in the URL hash (`#runs`), so a tab can be linked to, survives a reload and works with Back and Forward; an unknown hash falls back to the first tab. Panels mount the first time they're opened (`mountOnEnter`). Pass `syncWithHash={false}` when something else owns the hash. The `useHashTab(ids)` hook behind it is exported too, for tabs-like UI that isn't PatternFly `Tabs`.
+
+```tsx
+const fields: FieldConfig<'contact' | 'access' | 'reason'>[] = [
+  { name: 'contact', label: 'Contact email', type: 'email', isRequired: true },
+  { name: 'access', label: 'Access level', type: 'select', options: ['Read', 'Write', 'Admin'] },
+  {
+    name: 'reason',
+    label: 'Reason',
+    type: 'textarea',
+    validate: (value, values) =>
+      values.access === 'Admin' && !value.trim() ? 'Give a reason for Admin access.' : undefined,
+  },
+];
+
+<FieldForm fields={fields} submitLabel="Request access" onSubmit={(values) => save(values)} />;
+```
+
+`FieldForm` renders one PatternFly `FormGroup` per field config (`text`, `email`, `textarea` or `select`) and keeps all values as strings keyed by `name`, so `onSubmit` gets a typed object. Errors show inline once a field is blurred, and all at once on submit. Required fields and emails are checked for you; `validate` adds any other rule and sees the other values. Form state is plain `useState` inside the component, with no form library; see [ADR 0007](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0007-config-driven-forms-without-a-form-library.md). `SimpleForm` is now just a fixed field list on top of it.
 
 ## Related
 

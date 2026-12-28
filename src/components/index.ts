@@ -9,6 +9,8 @@ export type { Column } from './DataTable';
 export { PaginatedTable } from './PaginatedTable';
 export type { PaginatedTableProps } from './PaginatedTable';
 export { ConfirmModal } from './ConfirmModal';
+export { FieldForm, validateField } from './FieldForm';
+export type { FieldConfig, FieldFormProps, FieldFormValues, FieldType } from './FieldForm';
 export { SimpleForm } from './SimpleForm';
 export type { SimpleFormValues } from './SimpleForm';
 export { PageHeader } from './PageHeader';
