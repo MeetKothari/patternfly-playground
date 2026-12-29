@@ -58,7 +58,7 @@ const PIPELINES: Pipeline[] = [
 
 const OWNERS = ['data-team', 'platform-team'];
 
-type AccessRequestField = 'pipeline' | 'contact' | 'access' | 'reason';
+type AccessRequestField = 'pipeline' | 'contact' | 'access' | 'reason' | 'days' | 'notify';
 
 const ACCESS_REQUEST_FIELDS: FieldConfig<AccessRequestField>[] = [
   { name: 'pipeline', label: 'Pipeline', type: 'select', options: PIPELINES.map((p) => p.name) },
@@ -72,6 +72,17 @@ const ACCESS_REQUEST_FIELDS: FieldConfig<AccessRequestField>[] = [
     validate: (value, values) =>
       values.access === 'Admin' && value.trim() === '' ? 'Give a reason for Admin access.' : undefined,
   },
+  {
+    name: 'days',
+    label: 'Access for (days)',
+    type: 'number',
+    isRequired: true,
+    defaultValue: '30',
+    min: 1,
+    max: 90,
+    helperText: 'Between 1 and 90 days.',
+  },
+  { name: 'notify', label: 'Email me when the request is reviewed', type: 'checkbox' },
 ];
 
 const STATUSES: Pipeline['status'][] = ['Active', 'Active', 'Paused', 'Active', 'Failed'];
@@ -192,7 +203,8 @@ const LINKS: DemoPage[] = [
   {
     id: 'field-form',
     label: 'Field form',
-    description: 'FieldForm built from a field config, with a custom validator that reads another field.',
+    description:
+      'FieldForm built from a field config: select, email, textarea, number and checkbox fields, with a custom validator that reads another field.',
   },
   { id: 'empty', label: 'Empty state', description: 'EmptyStateView with a call-to-action button.' },
   { id: 'loading', label: 'Loading', description: 'LoadingState as a spinner, a skeleton table and skeleton cards.' },
@@ -404,7 +416,11 @@ const Demo: React.FC = () => {
             fields={ACCESS_REQUEST_FIELDS}
             idPrefix="access-request"
             submitLabel="Request access"
-            onSubmit={(v) => notify(`Requested ${v.access} access to ${v.pipeline}`)}
+            onSubmit={(v) =>
+              notify(
+                `Requested ${v.access} access to ${v.pipeline} for ${v.days} days${v.notify === 'true' ? ' (you will be emailed)' : ''}`,
+              )
+            }
             onCancel={() => setPage('dashboard')}
           />
         )}

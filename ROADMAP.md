@@ -35,7 +35,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 - [x] `StatCard`: optional sparkline
 - [x] `AppShell`: user dropdown in the masthead
 - [x] `FieldForm`: field-config driven form (text, email, textarea, select; required and custom validators), with `SimpleForm` rebuilt on it
-- [ ] `FieldForm`: checkbox and number field types
+- [x] `FieldForm`: checkbox and number field types
 
 ## Demo app and docs
 

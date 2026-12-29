@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ActionGroup,
   Button,
+  Checkbox,
   Form,
   FormGroup,
   FormHelperText,
@@ -13,9 +14,12 @@ import {
   TextInput,
 } from '@patternfly/react-core';
 
-export type FieldType = 'text' | 'email' | 'textarea' | 'select';
+export type FieldType = 'text' | 'email' | 'textarea' | 'select' | 'number' | 'checkbox';
 
-/** Every value is a string, keyed by the field's `name`. */
+/**
+ * Every value is a string, keyed by the field's `name`. A `checkbox` field is `'true'` or `'false'`;
+ * a `number` field is the typed text (empty when left blank), so parse it with `Number()`.
+ */
 export type FieldFormValues<K extends string = string> = Record<K, string>;
 
 export interface FieldConfig<K extends string = string> {
@@ -27,6 +31,11 @@ export interface FieldConfig<K extends string = string> {
   isRequired?: boolean;
   /** Choices for a `select` field. Its first option is the default value. */
   options?: string[];
+  /** Lowest and highest allowed value for a `number` field. */
+  min?: number;
+  max?: number;
+  /** Step for a `number` field's spinner. Defaults to `1`; whole numbers only when it's an integer. */
+  step?: number;
   defaultValue?: string;
   placeholder?: string;
   /** Shown under the field while it has no error. */
@@ -51,7 +60,32 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const validateField = <K extends string>(field: FieldConfig<K>, values: FieldFormValues<K>): string => {
   const value = values[field.name] ?? '';
   const isEmpty = value.trim() === '';
-  if (field.type === 'email') {
+  if (field.type === 'checkbox') {
+    if (field.isRequired && value !== 'true') {
+      return `${field.label} must be checked.`;
+    }
+  } else if (field.type === 'number') {
+    if (isEmpty) {
+      if (field.isRequired) {
+        return `${field.label} is required.`;
+      }
+    } else {
+      const n = Number(value);
+      const step = field.step ?? 1;
+      if (!Number.isFinite(n)) {
+        return `${field.label} must be a number.`;
+      }
+      if (Number.isInteger(step) && !Number.isInteger(n)) {
+        return `${field.label} must be a whole number.`;
+      }
+      if (field.min !== undefined && n < field.min) {
+        return `${field.label} must be at least ${field.min}.`;
+      }
+      if (field.max !== undefined && n > field.max) {
+        return `${field.label} must be at most ${field.max}.`;
+      }
+    }
+  } else if (field.type === 'email') {
     if ((field.isRequired || !isEmpty) && !EMAIL_RE.test(value)) {
       return 'Enter a valid email address.';
     }
@@ -61,14 +95,22 @@ export const validateField = <K extends string>(field: FieldConfig<K>, values: F
   return field.validate?.(value, values) ?? '';
 };
 
+const defaultFor = <K extends string>(f: FieldConfig<K>): string => {
+  if (f.type === 'select') {
+    return f.options?.[0] ?? '';
+  }
+  if (f.type === 'checkbox') {
+    return 'false';
+  }
+  return '';
+};
+
 const initialValues = <K extends string>(fields: FieldConfig<K>[]): FieldFormValues<K> =>
-  Object.fromEntries(
-    fields.map((f) => [f.name, f.defaultValue ?? (f.type === 'select' ? (f.options?.[0] ?? '') : '')]),
-  ) as FieldFormValues<K>;
+  Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? defaultFor(f)])) as FieldFormValues<K>;
 
 /**
- * Form built from a list of field configs: text, email, textarea and select fields,
- * with required and custom validation shown inline once a field has been touched.
+ * Form built from a list of field configs: text, email, textarea, select, number and
+ * checkbox fields, with required and custom validation shown inline once a field has been touched.
  */
 export function FieldForm<K extends string>({
   fields,
@@ -103,6 +145,33 @@ export function FieldForm<K extends string>({
       validated,
     } as const;
     switch (field.type) {
+      case 'checkbox':
+        return (
+          <Checkbox
+            id={id}
+            label={field.label}
+            isChecked={values[field.name] === 'true'}
+            onChange={(_event, checked) => {
+              setValues((v) => ({ ...v, [field.name]: String(checked) }));
+              touch(field.name);
+            }}
+            isRequired={field.isRequired}
+            isValid={!error}
+          />
+        );
+      case 'number':
+        return (
+          <TextInput
+            {...common}
+            type="number"
+            inputMode={Number.isInteger(field.step ?? 1) ? 'numeric' : 'decimal'}
+            min={field.min}
+            max={field.max}
+            step={field.step}
+            isRequired={field.isRequired}
+            placeholder={field.placeholder}
+          />
+        );
       case 'select':
         return (
           <FormSelect {...common}>
@@ -139,7 +208,13 @@ export function FieldForm<K extends string>({
         const error = errorFor(field);
         const help = error || field.helperText;
         return (
-          <FormGroup key={field.name} label={field.label} isRequired={field.isRequired} fieldId={id}>
+          <FormGroup
+            key={field.name}
+            // A checkbox carries its own label, so the group only gets one for the other field types.
+            label={field.type === 'checkbox' ? undefined : field.label}
+            isRequired={field.type === 'checkbox' ? undefined : field.isRequired}
+            fieldId={id}
+          >
             {renderInput(field, id, error)}
             {help && (
               <FormHelperText>

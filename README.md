@@ -266,7 +266,7 @@ const selected = pipelines.find((p) => p.id === selectedId);
 `TabsPage` keeps the selected tab in the URL hash (`#runs`), so a tab can be linked to, survives a reload and works with Back and Forward; an unknown hash falls back to the first tab. Panels mount the first time they're opened (`mountOnEnter`). Pass `syncWithHash={false}` when something else owns the hash. The `useHashTab(ids)` hook behind it is exported too, for tabs-like UI that isn't PatternFly `Tabs`.
 
 ```tsx
-const fields: FieldConfig<'contact' | 'access' | 'reason'>[] = [
+const fields: FieldConfig<'contact' | 'access' | 'reason' | 'days' | 'notify'>[] = [
   { name: 'contact', label: 'Contact email', type: 'email', isRequired: true },
   { name: 'access', label: 'Access level', type: 'select', options: ['Read', 'Write', 'Admin'] },
   {
@@ -276,12 +276,14 @@ const fields: FieldConfig<'contact' | 'access' | 'reason'>[] = [
     validate: (value, values) =>
       values.access === 'Admin' && !value.trim() ? 'Give a reason for Admin access.' : undefined,
   },
+  { name: 'days', label: 'Access for (days)', type: 'number', defaultValue: '30', min: 1, max: 90 },
+  { name: 'notify', label: 'Email me when reviewed', type: 'checkbox' },
 ];
 
 <FieldForm fields={fields} submitLabel="Request access" onSubmit={(values) => save(values)} />;
 ```
 
-`FieldForm` renders one PatternFly `FormGroup` per field config (`text`, `email`, `textarea` or `select`) and keeps all values as strings keyed by `name`, so `onSubmit` gets a typed object. Errors show inline once a field is blurred, and all at once on submit. Required fields and emails are checked for you; `validate` adds any other rule and sees the other values. Form state is plain `useState` inside the component, with no form library; see [ADR 0007](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0007-config-driven-forms-without-a-form-library.md). `SimpleForm` is now just a fixed field list on top of it.
+`FieldForm` renders one PatternFly `FormGroup` per field config (`text`, `email`, `textarea`, `select`, `number` or `checkbox`) and keeps all values as strings keyed by `name`, so `onSubmit` gets a typed object. A checkbox is `'true'` or `'false'` (required means it must be checked); a number is the typed text, checked against `min`, `max` and whole numbers unless `step` is fractional, so parse it with `Number()`. Errors show inline once a field is blurred, and all at once on submit. Required fields and emails are checked for you; `validate` adds any other rule and sees the other values. Form state is plain `useState` inside the component, with no form library; see [ADR 0007](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0007-config-driven-forms-without-a-form-library.md). `SimpleForm` is now just a fixed field list on top of it.
 
 ## Related
 
