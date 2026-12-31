@@ -57,4 +57,19 @@ describe('TabsPage', () => {
     expect(window.location.hash).toBe('');
     expect(screen.getByRole('tab', { name: 'Runs' })).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('reads and writes the tab id after hashPrefix', async () => {
+    setHash('/tabs/runs');
+    render(<TabsPage ariaLabel="Pipeline sections" tabs={TABS} hashPrefix="/tabs/" />);
+    expect(screen.getByRole('tab', { name: 'Runs' })).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(window.location.hash).toBe('#/tabs/settings');
+  });
+
+  it('selects the first tab when the hash lacks the prefix', () => {
+    setHash('/tabs');
+    render(<TabsPage ariaLabel="Pipeline sections" tabs={TABS} hashPrefix="/tabs/" />);
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+  });
 });

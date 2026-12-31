@@ -263,7 +263,7 @@ const selected = pipelines.find((p) => p.id === selectedId);
 />
 ```
 
-`TabsPage` keeps the selected tab in the URL hash (`#runs`), so a tab can be linked to, survives a reload and works with Back and Forward; an unknown hash falls back to the first tab. Panels mount the first time they're opened (`mountOnEnter`). Pass `syncWithHash={false}` when something else owns the hash. The `useHashTab(ids)` hook behind it is exported too, for tabs-like UI that isn't PatternFly `Tabs`.
+`TabsPage` keeps the selected tab in the URL hash (`#runs`), so a tab can be linked to, survives a reload and works with Back and Forward; an unknown hash falls back to the first tab. Panels mount the first time they're opened (`mountOnEnter`). Pass `syncWithHash={false}` when something else owns the hash, or `hashPrefix` when the hash also carries a route: with `hashPrefix="/tabs/"` the hash is `#/tabs/runs`, which is how the demo app uses it. The `useHashTab(ids)` hook behind it is exported too, for tabs-like UI that isn't PatternFly `Tabs`.
 
 ```tsx
 const fields: FieldConfig<'contact' | 'access' | 'reason' | 'days' | 'notify'>[] = [
@@ -284,6 +284,21 @@ const fields: FieldConfig<'contact' | 'access' | 'reason' | 'days' | 'notify'>[]
 ```
 
 `FieldForm` renders one PatternFly `FormGroup` per field config (`text`, `email`, `textarea`, `select`, `number` or `checkbox`) and keeps all values as strings keyed by `name`, so `onSubmit` gets a typed object. A checkbox is `'true'` or `'false'` (required means it must be checked); a number is the typed text, checked against `min`, `max` and whole numbers unless `step` is fractional, so parse it with `Number()`. Errors show inline once a field is blurred, and all at once on submit. Required fields and emails are checked for you; `validate` adds any other rule and sees the other values. Form state is plain `useState` inside the component, with no form library; see [ADR 0007](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0007-config-driven-forms-without-a-form-library.md). `SimpleForm` is now just a fixed field list on top of it.
+
+## Demo app routing
+
+Each demo page has its own URL: `#/table`, `#/wizard`, `#/tabs/runs`. `src/routing.ts` is a tiny hash router with no dependency; the page lives in the hash, so it can be linked to, survives a reload (and static hosting needs no rewrite rules) and works with Back and Forward. Unknown pages fall back to the first one. See [ADR 0008](https://github.com/MeetKothari/ADR/blob/main/ADRs/front-end/0008-hash-routing-without-a-router-library.md).
+
+```tsx
+const [page, navigate] = useHashRoute(['dashboard', 'table', 'tabs']);
+
+<AppShell links={links} activeId={page} onNavigate={navigate} hrefFor={routeHref}>
+  {page === 'table' && <DataTable /* … */ />}
+  {page === 'tabs' && <TabsPage tabs={tabs} ariaLabel="Sections" hashPrefix="/tabs/" />}
+</AppShell>;
+```
+
+`parseRoute('#/tabs/runs')` gives `{ page: 'tabs', rest: 'runs' }` and `routeHref('table')` gives `#/table`. `AppShell`'s optional `hrefFor` turns the nav items into real links, so a page can be opened in a new tab.
 
 ## Related
 

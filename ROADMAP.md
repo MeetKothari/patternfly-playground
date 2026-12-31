@@ -39,7 +39,7 @@ Small, self-contained steps, done roughly in order. Each one should leave the pr
 
 ## Demo app and docs
 
-- [ ] Simple hash-based routing in the demo app
+- [x] Simple hash-based routing in the demo app
 - [ ] Demo page for each new component as it lands
 - [ ] Usage section in the README for each new component
 - [ ] Screenshot of the demo in the README

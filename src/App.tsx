@@ -29,6 +29,7 @@ import {
   type UserMenuItem,
   useToast,
 } from './components';
+import { routeHref, useHashRoute } from './routing';
 
 interface Pipeline {
   id: string;
@@ -216,7 +217,7 @@ const LINKS: DemoPage[] = [
   { id: 'toasts', label: 'Toasts', description: 'ToastProvider and useToast() for top-right notifications.' },
 ];
 
-/** Demo app: one page per component so each can be tried in isolation. */
+/** Demo app: one page per component so each can be tried in isolation, with the page kept in the URL hash (`#/<page>`). */
 export const App: React.FC = () => (
   <ToastProvider>
     <Demo />
@@ -224,7 +225,7 @@ export const App: React.FC = () => (
 );
 
 const Demo: React.FC = () => {
-  const [page, setPage] = useState('dashboard');
+  const [page, setPage] = useHashRoute(LINKS.map((l) => l.id));
   const [isModalOpen, setModalOpen] = useState(false);
   const [isRetrying, setRetrying] = useState(false);
   const [search, setSearch] = useState('');
@@ -252,6 +253,7 @@ const Demo: React.FC = () => {
       links={LINKS}
       activeId={page}
       onNavigate={setPage}
+      hrefFor={routeHref}
       headerTools={<ThemeToggle />}
       user={{
         userName: 'Alex Doe',
@@ -263,7 +265,7 @@ const Demo: React.FC = () => {
         <PageHeader
           title={current?.label ?? ''}
           description={current?.description}
-          breadcrumbs={[{ label: 'Playground', to: '#' }, { label: current?.label ?? '' }]}
+          breadcrumbs={[{ label: 'Playground', to: routeHref('dashboard') }, { label: current?.label ?? '' }]}
         />
       </PageSection>
 
@@ -401,7 +403,7 @@ const Demo: React.FC = () => {
           />
         )}
 
-        {page === 'tabs' && <TabsPage ariaLabel="Pipeline sections" tabs={PIPELINE_TABS} />}
+        {page === 'tabs' && <TabsPage ariaLabel="Pipeline sections" tabs={PIPELINE_TABS} hashPrefix="/tabs/" />}
 
         {page === 'form' && (
           <SimpleForm

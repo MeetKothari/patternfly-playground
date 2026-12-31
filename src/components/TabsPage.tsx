@@ -19,34 +19,43 @@ interface TabsPageProps {
   header?: React.ReactNode;
   /** Keep the selected tab in the URL hash. Defaults to true; turn off when something else owns the hash. */
   syncWithHash?: boolean;
+  /**
+   * Text in the hash before the tab id, for when the hash also carries a route: with `/tabs/` the hash
+   * becomes `#/tabs/runs`. A hash that doesn't start with the prefix selects the first tab.
+   */
+  hashPrefix?: string;
 }
 
-/** The current hash without its leading `#`, decoded. */
-const readHash = () => decodeURIComponent(window.location.hash.replace(/^#/, ''));
+/** The current hash without its leading `#` and `prefix`, decoded; empty when the prefix doesn't match. */
+const readHash = (prefix = '') => {
+  const hash = window.location.hash.replace(/^#/, '');
+  return hash.startsWith(prefix) ? decodeURIComponent(hash.slice(prefix.length)) : '';
+};
 
 /**
  * Tracks which tab id is selected, keeping it in step with the URL hash when `syncWithHash` is on:
  * starts from the hash, follows back/forward and hand-edited hashes, and writes the hash on select.
+ * `prefix` goes before the id in the hash (see `TabsPage`'s `hashPrefix`).
  */
-export const useHashTab = (ids: string[], syncWithHash = true) => {
+export const useHashTab = (ids: string[], syncWithHash = true, prefix = '') => {
   // Holds whatever was asked for (possibly an unknown id); it is resolved against `ids` on each render,
   // so a stale or mistyped hash falls back to the first tab.
-  const [requestedId, setRequestedId] = useState(() => (syncWithHash ? readHash() : ''));
+  const [requestedId, setRequestedId] = useState(() => (syncWithHash ? readHash(prefix) : ''));
 
   useEffect(() => {
     if (!syncWithHash) {
       return undefined;
     }
-    const onHashChange = () => setRequestedId(readHash());
+    const onHashChange = () => setRequestedId(readHash(prefix));
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [syncWithHash]);
+  }, [syncWithHash, prefix]);
 
   const select = (id: string) => {
     setRequestedId(id);
     // pushState so Back returns to the previous tab; it doesn't fire hashchange, so state is set above.
-    if (syncWithHash && readHash() !== id) {
-      window.history.pushState(null, '', `#${encodeURIComponent(id)}`);
+    if (syncWithHash && readHash(prefix) !== id) {
+      window.history.pushState(null, '', `#${prefix}${encodeURIComponent(id)}`);
     }
   };
 
@@ -59,10 +68,17 @@ export const useHashTab = (ids: string[], syncWithHash = true) => {
  * tab can be linked to, survives a reload and works with the browser's Back button. Tab panels mount the
  * first time they are opened.
  */
-export const TabsPage: React.FC<TabsPageProps> = ({ tabs, ariaLabel, header, syncWithHash = true }) => {
+export const TabsPage: React.FC<TabsPageProps> = ({
+  tabs,
+  ariaLabel,
+  header,
+  syncWithHash = true,
+  hashPrefix = '',
+}) => {
   const [activeId, select] = useHashTab(
     tabs.map((t) => t.id),
     syncWithHash,
+    hashPrefix,
   );
 
   return (

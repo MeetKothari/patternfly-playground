@@ -34,6 +34,8 @@ export interface AppShellProps {
   /** Id of the link that is currently selected. */
   activeId: string;
   onNavigate: (id: string) => void;
+  /** Makes each nav item a real link to this href (e.g. a hash route), so it can be opened in a new tab. */
+  hrefFor?: (id: string) => string;
   /** Anything to show on the right of the masthead (theme toggle, buttons). */
   headerTools?: React.ReactNode;
   /** Adds a user dropdown at the far right of the masthead. */
@@ -50,6 +52,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   links,
   activeId,
   onNavigate,
+  hrefFor,
   headerTools,
   user,
   children,
@@ -99,7 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <Nav aria-label="Main navigation" onSelect={(_event, item) => onNavigate(String(item.itemId))}>
           <NavList>
             {links.map((link) => (
-              <NavItem key={link.id} itemId={link.id} isActive={link.id === activeId}>
+              <NavItem key={link.id} itemId={link.id} isActive={link.id === activeId} to={hrefFor?.(link.id)}>
                 {link.label}
               </NavItem>
             ))}
