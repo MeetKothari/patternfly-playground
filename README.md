@@ -114,6 +114,49 @@ Pass `isSelectable` to add row checkboxes. The header checkbox selects (or clear
 `PaginatedTable` takes the same props as `DataTable` but always paginates, starting at 10 rows per page (`perPage` changes that).
 
 ```tsx
+const [isOpen, setOpen] = useState(false);
+
+<>
+  <Button variant="danger" onClick={() => setOpen(true)}>
+    Delete pipeline
+  </Button>
+  <ConfirmModal
+    isOpen={isOpen}
+    title="Delete nightly-sync?"
+    message="Its run history goes with it."
+    confirmLabel="Delete"
+    variant="danger" // red confirm button and a warning icon in the title
+    onConfirm={() => {
+      setOpen(false);
+      remove();
+    }}
+    onCancel={() => setOpen(false)} // also runs on Escape and the close button
+  />
+</>;
+```
+
+`ConfirmModal` keeps no state of its own: the parent decides when it's open and closes it in both callbacks. The confirm label defaults to "Confirm".
+
+```tsx
+<EmptyStateView
+  title="No pipelines yet"
+  message="Create your first pipeline to start syncing data."
+  icon={SearchIcon} // optional, any PatternFly icon; defaults to a cube
+  actionLabel="Create pipeline"
+  onAction={openWizard}
+/>
+```
+
+The button only shows when both `actionLabel` and `onAction` are set, so leave them out for a plain message.
+
+```tsx
+<SimpleForm roles={['Viewer', 'Editor', 'Admin']} onSubmit={(v) => save(v)} onCancel={close} />
+// onSubmit gets { name, email, role }
+```
+
+`SimpleForm` is a fixed name / email / role `FieldForm`: name and email are required and the email is checked. Reach for `FieldForm` when you need other fields.
+
+```tsx
 <PageHeader
   title="Pipelines"
   description="Everything that syncs data into the warehouse."
