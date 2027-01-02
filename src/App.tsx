@@ -6,6 +6,7 @@ import {
   ConfirmModal,
   CreatePipelineWizard,
   DataTable,
+  DEFAULT_STATUS_MAP,
   describeSchedule,
   DetailDrawer,
   EmptyStateView,
@@ -15,6 +16,7 @@ import {
   FilterToolbar,
   KeyValueList,
   type FilterSelections,
+  type LabelStatus,
   LoadingState,
   type NavLink,
   PageHeader,
@@ -154,6 +156,21 @@ const PIPELINE_TABS: TabsPageTab[] = [
   },
 ];
 
+const LABEL_STATUSES: LabelStatus[] = ['success', 'warning', 'danger', 'info'];
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The built-in status words, grouped by the label status they map to, for the Status labels demo page. */
+const STATUS_WORDS_BY_LABEL = LABEL_STATUSES.map((labelStatus) => ({
+  labelStatus,
+  words: Object.entries(DEFAULT_STATUS_MAP)
+    .filter(([, mapped]) => mapped === labelStatus)
+    .map(([word]) => capitalize(word)),
+}));
+
+/** What the Confirm dialog demo page is asking about; `undefined` while no dialog is open. */
+type ConfirmDemo = 'publish' | 'delete';
+
 interface DemoPage extends NavLink {
   description: string;
 }
@@ -200,6 +217,16 @@ const LINKS: DemoPage[] = [
     label: 'Tabs',
     description: 'TabsPage: tabs kept in the URL hash, so each one can be linked to and Back works.',
   },
+  {
+    id: 'status',
+    label: 'Status labels',
+    description: 'StatusLabel for every built-in status word, an unknown status (grey) and a custom statusMap entry.',
+  },
+  {
+    id: 'confirm',
+    label: 'Confirm dialog',
+    description: 'ConfirmModal in its primary and danger variants; the danger one adds a warning icon.',
+  },
   { id: 'form', label: 'Form', description: 'SimpleForm with required fields and inline validation.' },
   {
     id: 'field-form',
@@ -227,6 +254,7 @@ export const App: React.FC = () => (
 const Demo: React.FC = () => {
   const [page, setPage] = useHashRoute(LINKS.map((l) => l.id));
   const [isModalOpen, setModalOpen] = useState(false);
+  const [confirming, setConfirming] = useState<ConfirmDemo | undefined>();
   const [isRetrying, setRetrying] = useState(false);
   const [search, setSearch] = useState('');
   const [selections, setSelections] = useState<FilterSelections>({});
@@ -405,6 +433,44 @@ const Demo: React.FC = () => {
 
         {page === 'tabs' && <TabsPage ariaLabel="Pipeline sections" tabs={PIPELINE_TABS} hashPrefix="/tabs/" />}
 
+        {page === 'status' && (
+          <Stack hasGutter>
+            {STATUS_WORDS_BY_LABEL.map(({ labelStatus, words }) => (
+              <Stack key={labelStatus}>
+                <Title headingLevel="h2" size="md">
+                  {capitalize(labelStatus)}
+                </Title>
+                <Flex spaceItems={{ default: 'spaceItemsSm' }}>
+                  {words.map((word) => (
+                    <StatusLabel key={word} status={word} />
+                  ))}
+                </Flex>
+              </Stack>
+            ))}
+            <Stack>
+              <Title headingLevel="h2" size="md">
+                Unknown and custom
+              </Title>
+              <Flex spaceItems={{ default: 'spaceItemsSm' }}>
+                <StatusLabel status="Draft" />
+                <StatusLabel status="Archived" statusMap={{ archived: 'info' }} />
+                <StatusLabel status="Failed" isCompact />
+              </Flex>
+            </Stack>
+          </Stack>
+        )}
+
+        {page === 'confirm' && (
+          <Flex>
+            <Button variant="primary" onClick={() => setConfirming('publish')}>
+              Publish pipeline
+            </Button>
+            <Button variant="danger" onClick={() => setConfirming('delete')}>
+              Delete pipeline
+            </Button>
+          </Flex>
+        )}
+
         {page === 'form' && (
           <SimpleForm
             roles={['Viewer', 'Editor', 'Admin']}
@@ -499,6 +565,31 @@ const Demo: React.FC = () => {
           notify('Pretend-deleted everything');
         }}
         onCancel={() => setModalOpen(false)}
+      />
+
+      <ConfirmModal
+        isOpen={confirming === 'publish'}
+        title="Publish nightly-sync?"
+        message="Its next run will use the new version. Nothing is actually published in this demo."
+        confirmLabel="Publish"
+        onConfirm={() => {
+          setConfirming(undefined);
+          notify('Pretend-published nightly-sync');
+        }}
+        onCancel={() => setConfirming(undefined)}
+      />
+
+      <ConfirmModal
+        isOpen={confirming === 'delete'}
+        title="Delete nightly-sync?"
+        message="Its run history goes with it. Nothing is actually deleted in this demo."
+        confirmLabel="Delete"
+        variant="danger"
+        onConfirm={() => {
+          setConfirming(undefined);
+          notify('Pretend-deleted nightly-sync');
+        }}
+        onCancel={() => setConfirming(undefined)}
       />
     </AppShell>
   );
